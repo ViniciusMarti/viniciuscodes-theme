@@ -458,6 +458,18 @@ nav.toc-container,
   box-shadow: 0 4px 12px rgba(0,0,0,0.06);
 }
 
+/* Imagem de abertura com crop 16:9 */
+.prose .wp-block-image.is-ratio-16x9 {
+  margin: 0 0 1.75rem;
+}
+.prose .wp-block-image.is-ratio-16x9 img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: var(--radius);
+}
+
 /* Separadores nas Páginas */
 .prose .wp-block-separator,
 .prose hr {
@@ -1798,6 +1810,11 @@ ol.children {
   border-radius: var(--radius);
 }
 
+.prose .wp-block-gallery:empty {
+  display: none;
+  margin: 0;
+}
+
 /* Inline styles on these blocks set explicit pixel widths; without a cap
    they can exceed the column and force a horizontal scrollbar. */
 .prose figure,
@@ -2382,7 +2399,7 @@ ol.children {
 .term-header,
 [data-page] .article__header {
   margin-top: 1rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--color-border);
 }
@@ -2565,6 +2582,17 @@ ol.children {
   font-weight: 700;
   color: var(--color-text);
   letter-spacing: -0.01em;
+}
+
+.travel-place-link {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.travel-place-link:hover {
+  color: var(--color-accent);
 }
 
 .travel-badge {

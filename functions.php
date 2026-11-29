@@ -1407,8 +1407,8 @@ function vc_marcar_links_externos( string $html ): string {
 				return $achado[0];
 			}
 
-			/* Link que é só imagem: o marcador ficaria solto ao lado dela. */
-			if ( preg_match( '/^\s*<img\b/i', $dentro ) ) {
+			/* Link que é só imagem ou ícone social: o marcador ficaria solto ao lado dele. */
+			if ( preg_match( '/^\s*<(?:img|svg)\b/i', $dentro ) || false !== strpos( $atributos, 'wp-block-social-link-anchor' ) ) {
 				return $achado[0];
 			}
 

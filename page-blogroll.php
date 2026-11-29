@@ -15,37 +15,44 @@ get_header();
 $vc_blogroll = vc_blogroll_lista();
 
 $vc_canais_youtube = array(
-	array( 'nome' => 'Coisa de Nerd', 'handle' => '@coisadenerd', 'url' => 'https://www.youtube.com/@coisadenerd' ),
-	array( 'nome' => 'Manual do Mundo', 'handle' => '@manualdomundo', 'url' => 'https://www.youtube.com/@manualdomundo' ),
-	array( 'nome' => 'Tech Isma', 'handle' => '@techisma', 'url' => 'https://www.youtube.com/@techisma' ),
-	array( 'nome' => 'Técnico Sincero', 'handle' => '@Tecnico.Sincero', 'url' => 'https://www.youtube.com/@Tecnico.Sincero' ),
-	array( 'nome' => 'André Miranda', 'handle' => '@andremiranda.youtube', 'url' => 'https://www.youtube.com/@andremiranda.youtube' ),
-	array( 'nome' => 'Isabela Boscov', 'handle' => '@IsabelaBoscov', 'url' => 'https://www.youtube.com/@IsabelaBoscov' ),
-	array( 'nome' => 'PH Santos', 'handle' => '@phsantos', 'url' => 'https://www.youtube.com/@phsantos' ),
-	array( 'nome' => 'REVELANDO', 'handle' => '@revelando_br', 'url' => 'https://www.youtube.com/@revelando_br' ),
-	array( 'nome' => 'Japão Nosso De Cada Dia', 'handle' => '@japaonossodecadadia', 'url' => 'https://www.youtube.com/@japaonossodecadadia' ),
-	array( 'nome' => 'Par de Malas', 'handle' => '@PardeMalas', 'url' => 'https://www.youtube.com/@PardeMalas' ),
-	array( 'nome' => 'Vou na Janela', 'handle' => '@VounaJanela', 'url' => 'https://www.youtube.com/@VounaJanela' ),
-	array( 'nome' => 'Vou sem volta', 'handle' => '@Vousemvolta', 'url' => 'https://www.youtube.com/@Vousemvolta' ),
-	array( 'nome' => 'Eixo XYZ', 'handle' => '@eixoxyz', 'url' => 'https://www.youtube.com/@eixoxyz' ),
-	array( 'nome' => 'Minha Pequena Revolução', 'handle' => '@PequenaRevolucao', 'url' => 'https://www.youtube.com/@PequenaRevolucao' ),
-	array( 'nome' => 'Not Just Bikes', 'handle' => '@NotJustBikes', 'url' => 'https://www.youtube.com/@NotJustBikes' ),
-	array( 'nome' => 'Nátaly Neri', 'handle' => '@NatalyNeri', 'url' => 'https://www.youtube.com/@NatalyNeri' ),
-	array( 'nome' => 'Arbóreo Literário', 'handle' => '@ArboreoLiterario', 'url' => 'https://www.youtube.com/@ArboreoLiterario' ),
-	array( 'nome' => 'Canal Nostalgia', 'handle' => '@nostalgia', 'url' => 'https://www.youtube.com/@nostalgia' ),
-	array( 'nome' => 'Felipe Herrera', 'handle' => '@felipeherreraof', 'url' => 'https://www.youtube.com/@felipeherreraof' ),
-	array( 'nome' => 'Jão', 'handle' => '@JAO', 'url' => 'https://www.youtube.com/@JAO' ),
-	array( 'nome' => 'Cadê a chave?', 'handle' => '@cadeachave', 'url' => 'https://www.youtube.com/@cadeachave' ),
-	array( 'nome' => 'Lincoln Lohan', 'handle' => '@olincolnlohan', 'url' => 'https://www.youtube.com/@olincolnlohan' ),
-	array( 'nome' => 'Matheus Menucci', 'handle' => '@menuccimatheus', 'url' => 'https://www.youtube.com/@menuccimatheus' ),
-	array( 'nome' => 'Tito Melo', 'handle' => '@oTitoMelo', 'url' => 'https://www.youtube.com/@oTitoMelo' ),
-	array( 'nome' => 'CORTES - Leon e Nilce [Oficial]', 'handle' => '@cortes-leonenilceoficial4101', 'url' => 'https://www.youtube.com/@cortes-leonenilceoficial4101' ),
-	array( 'nome' => 'Matando Matheus a Grito', 'handle' => '@matandomatheus', 'url' => 'https://www.youtube.com/@matandomatheus' ),
-	array( 'nome' => 'Matheus e Guigo Show', 'handle' => '@matheuseguigoshow', 'url' => 'https://www.youtube.com/@matheuseguigoshow' ),
-	array( 'nome' => 'Ramon e Victor', 'handle' => '@ramonevictor', 'url' => 'https://www.youtube.com/@ramonevictor' ),
 	array( 'nome' => 'Almanaque SOS', 'handle' => '@AlmanaqueSOS', 'url' => 'https://www.youtube.com/@AlmanaqueSOS' ),
 	array( 'nome' => 'Almanaque SOS Receitinhas', 'handle' => '@SOSReceitinhas', 'url' => 'https://www.youtube.com/@SOSReceitinhas' ),
+	array( 'nome' => 'André Miranda', 'handle' => '@andremiranda.youtube', 'url' => 'https://www.youtube.com/@andremiranda.youtube' ),
+	array( 'nome' => 'Arbóreo Literário', 'handle' => '@ArboreoLiterario', 'url' => 'https://www.youtube.com/@ArboreoLiterario' ),
+	array( 'nome' => 'Baú Explica', 'handle' => '@BauExplica', 'url' => 'https://www.youtube.com/@BauExplica' ),
+	array( 'nome' => 'Braian Rizzo', 'handle' => '@braian', 'url' => 'https://www.youtube.com/@braian' ),
+	array( 'nome' => 'Bruk', 'handle' => '@brukwear', 'url' => 'https://www.youtube.com/@brukwear' ),
+	array( 'nome' => 'Bruno Miranda', 'handle' => '@bubarim', 'url' => 'https://www.youtube.com/@bubarim' ),
+	array( 'nome' => 'Cadê a chave?', 'handle' => '@cadeachave', 'url' => 'https://www.youtube.com/@cadeachave' ),
+	array( 'nome' => 'Canal Nostalgia', 'handle' => '@nostalgia', 'url' => 'https://www.youtube.com/@nostalgia' ),
+	array( 'nome' => 'Coisa de Nerd', 'handle' => '@coisadenerd', 'url' => 'https://www.youtube.com/@coisadenerd' ),
+	array( 'nome' => 'CORTES - Leon e Nilce [Oficial]', 'handle' => '@cortes-leonenilceoficial4101', 'url' => 'https://www.youtube.com/@cortes-leonenilceoficial4101' ),
+	array( 'nome' => 'Darley Oliveira', 'handle' => '@darleyoliveira_', 'url' => 'https://www.youtube.com/@darleyoliveira_' ),
+	array( 'nome' => 'Eixo XYZ', 'handle' => '@eixoxyz', 'url' => 'https://www.youtube.com/@eixoxyz' ),
+	array( 'nome' => 'Felipe Herrera', 'handle' => '@felipeherreraof', 'url' => 'https://www.youtube.com/@felipeherreraof' ),
+	array( 'nome' => 'Isabela Boscov', 'handle' => '@IsabelaBoscov', 'url' => 'https://www.youtube.com/@IsabelaBoscov' ),
+	array( 'nome' => 'Japão Nosso De Cada Dia', 'handle' => '@japaonossodecadadia', 'url' => 'https://www.youtube.com/@japaonossodecadadia' ),
+	array( 'nome' => 'Jão', 'handle' => '@JAO', 'url' => 'https://www.youtube.com/@JAO' ),
+	array( 'nome' => 'Lincoln Lohan', 'handle' => '@olincolnlohan', 'url' => 'https://www.youtube.com/@olincolnlohan' ),
+	array( 'nome' => 'Luis na China', 'handle' => '@LuisNaChina', 'url' => 'https://www.youtube.com/@LuisNaChina' ),
+	array( 'nome' => 'Manual do Mundo', 'handle' => '@manualdomundo', 'url' => 'https://www.youtube.com/@manualdomundo' ),
+	array( 'nome' => 'Matando Matheus a Grito', 'handle' => '@matandomatheus', 'url' => 'https://www.youtube.com/@matandomatheus' ),
+	array( 'nome' => 'Matheus e Guigo Show', 'handle' => '@matheuseguigoshow', 'url' => 'https://www.youtube.com/@matheuseguigoshow' ),
+	array( 'nome' => 'Matheus Menucci', 'handle' => '@menuccimatheus', 'url' => 'https://www.youtube.com/@menuccimatheus' ),
+	array( 'nome' => 'Minha Pequena Revolução', 'handle' => '@PequenaRevolucao', 'url' => 'https://www.youtube.com/@PequenaRevolucao' ),
+	array( 'nome' => 'Mundo Sem Fim', 'handle' => '@MundoSemFim', 'url' => 'https://www.youtube.com/@MundoSemFim' ),
+	array( 'nome' => 'Not Just Bikes', 'handle' => '@NotJustBikes', 'url' => 'https://www.youtube.com/@NotJustBikes' ),
+	array( 'nome' => 'Nátaly Neri', 'handle' => '@NatalyNeri', 'url' => 'https://www.youtube.com/@NatalyNeri' ),
+	array( 'nome' => 'Par de Malas', 'handle' => '@PardeMalas', 'url' => 'https://www.youtube.com/@PardeMalas' ),
+	array( 'nome' => 'PH Santos', 'handle' => '@phsantos', 'url' => 'https://www.youtube.com/@phsantos' ),
 	array( 'nome' => 'Que nem marceneiro', 'handle' => '@quenem_marceneiro', 'url' => 'https://www.youtube.com/@quenem_marceneiro' ),
+	array( 'nome' => 'Ramon e Victor', 'handle' => '@ramonevictor', 'url' => 'https://www.youtube.com/@ramonevictor' ),
+	array( 'nome' => 'REVELANDO', 'handle' => '@revelando_br', 'url' => 'https://www.youtube.com/@revelando_br' ),
+	array( 'nome' => 'Tech Isma', 'handle' => '@techisma', 'url' => 'https://www.youtube.com/@techisma' ),
+	array( 'nome' => 'Tito Melo', 'handle' => '@oTitoMelo', 'url' => 'https://www.youtube.com/@oTitoMelo' ),
+	array( 'nome' => 'Técnico Sincero', 'handle' => '@Tecnico.Sincero', 'url' => 'https://www.youtube.com/@Tecnico.Sincero' ),
+	array( 'nome' => 'Vou na Janela', 'handle' => '@VounaJanela', 'url' => 'https://www.youtube.com/@VounaJanela' ),
+	array( 'nome' => 'Vou sem volta', 'handle' => '@Vousemvolta', 'url' => 'https://www.youtube.com/@Vousemvolta' ),
 );
 
 ?>
@@ -71,18 +78,20 @@ $vc_canais_youtube = array(
 		<?php endforeach; ?>
 	</ul>
 
-	<header class="term-header" style="margin-top: 3.5rem;">
+	<header class="term-header">
 		<h2 class="term-header__name">canais no youtube</h2>
 		<p class="term-header__desc">criadores, ensaístas e produções audiovisuais que acompanho no youtube.</p>
 	</header>
 
 	<ul class="blogroll-list">
 		<?php foreach ( $vc_canais_youtube as $vc_canal ) : ?>
+			<?php
+			$vc_yt_fav_arquivo = $vc_canal['favicon'] ?? ( 'yt-' . strtolower( ltrim( $vc_canal['handle'], '@' ) ) . '.jpg' );
+			$vc_yt_favicon_src = get_theme_file_uri( "assets/favicons/{$vc_yt_fav_arquivo}" );
+			?>
 			<li class="blogroll-item">
 				<a href="<?php echo esc_url( $vc_canal['url'] ); ?>" class="blogroll-item__link" target="_blank" rel="noopener noreferrer">
-					<span class="blogroll-item__favicon" style="display:inline-flex; align-items:center; justify-content:center; color: #ff0000; width: 18px; height: 18px;">
-						<?php echo vc_icone( 'youtube', 16 ); ?>
-					</span>
+					<img class="blogroll-item__favicon" src="<?php echo esc_url( $vc_yt_favicon_src ); ?>" alt="" width="18" height="18" loading="lazy" decoding="async">
 					<span class="blogroll-item__nome"><?php echo esc_html( $vc_canal['nome'] ); ?></span>
 					<span class="blogroll-item__dominio" aria-hidden="true"><?php echo esc_html( $vc_canal['handle'] ); ?></span>
 				</a>
