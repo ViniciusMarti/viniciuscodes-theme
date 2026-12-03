@@ -1,0 +1,174 @@
+/* ==========================================================================
+   MODO SAZONAL DE NATAL — VINICIUS CODES
+   Folha 100% isolada e reversível via constante VC_MODO_NATAL em functions.php.
+   Nenhuma regra do substack-stage2.css foi alterada.
+   ========================================================================== */
+
+html[data-theme="light"] body.vc-natal {
+  --color-bg: #fbf9f4;
+  --color-surface: #f4f0e6;
+  --color-card-bg: #fbf9f4;
+  --color-border: #e8e2d5;
+  --color-accent: #3d7a59;
+  --color-accent-text: #2e6045;
+  --natal-gold: #c29342;
+  --natal-red: #b23a3a;
+  --natal-bulb-glow: rgba(240, 196, 108, 0.55);
+}
+
+html[data-theme="dark"] body.vc-natal {
+  --color-bg: #111613;
+  --color-surface: #19201c;
+  --color-card-bg: #19201c;
+  --color-border: #253029;
+  --color-accent: #7ec29d;
+  --color-accent-text: #7ec29d;
+  --natal-gold: #e3c178;
+  --natal-red: #cf5b5b;
+  --natal-bulb-glow: rgba(245, 208, 128, 0.78);
+}
+
+/* Gorro minimalista de Papai Noel sobre o avatar */
+body.vc-natal .masthead__brand {
+  position: relative;
+}
+
+.natal-hat {
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  width: 24px;
+  height: 20px;
+  pointer-events: none;
+  transform: rotate(-16deg);
+  z-index: 2;
+}
+
+/* Botão discreto para pausar ou ativar a neve (mesmo padrão exato do .theme-toggle) */
+.natal-snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: none;
+  background: none;
+  color: var(--color-meta);
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.natal-snow-toggle:hover {
+  color: var(--color-accent);
+}
+
+body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
+  opacity: 0.4;
+}
+
+/* Fio de luzinhas minimalistas pendurado sob o cabeçalho */
+.natal-garland {
+  width: 100%;
+  height: 26px;
+  overflow: visible;
+  pointer-events: none;
+  margin-bottom: -16px;
+  position: relative;
+  z-index: 95;
+}
+
+.natal-garland__svg {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  height: 26px;
+  margin: 0 auto;
+}
+
+/* Camada fixa de neve em Canvas (leve e sem bloquear cliques) */
+.natal-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 120;
+  pointer-events: none;
+}
+
+body.vc-natal.vc-natal-snow-paused .natal-snow-canvas {
+  display: none;
+}
+
+/* Nota discreta de boas festas no rodapé */
+.natal-colophon-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  color: var(--natal-gold, var(--color-accent-text));
+}
+
+/* Destaque do link Blogmas no menu (desktop e mobile) */
+body.vc-natal .masthead__nav a.masthead__nav-blogmas {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background-color: var(--color-highlight-bg);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+body.vc-natal .masthead__nav a.masthead__nav-blogmas:hover,
+body.vc-natal .masthead__nav a.masthead__nav-blogmas.is-active {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+/* No mobile (<= 768px): ajusta área de toque do botão de neve, gorro no avatar 28px e link no drawer */
+@media (max-width: 768px) {
+  .natal-hat {
+    top: 1px;
+    left: -4px;
+    width: 20px;
+    height: 17px;
+  }
+
+  .natal-snow-toggle {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+
+  body.vc-natal .masthead__nav a.masthead__nav-blogmas {
+    align-self: flex-start;
+    margin-bottom: 4px;
+    font-size: var(--text-sm);
+    padding: 6px 12px;
+  }
+}
+
+/* No mobile, atalho imediato do Blogmas na barra de temas (oculto no desktop >= 769px para não duplicar) */
+body.vc-natal .topics-bar__item.topics-bar__item--blogmas {
+  padding: 2px 9px;
+  border-radius: 20px;
+  background-color: var(--color-highlight-bg);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+
+body.vc-natal .topics-bar__item.topics-bar__item--blogmas:hover,
+body.vc-natal .topics-bar__item.topics-bar__item--blogmas.is-active {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+@media (min-width: 769px) {
+  body.vc-natal .topics-bar__item.topics-bar__item--blogmas {
+    display: none;
+  }
+}

@@ -29,8 +29,11 @@
 
 			<p class="colophon__copy">
 				&copy; <?php echo esc_html( date_i18n( 'Y' ) ); ?> @viniciuscodes &middot; Feito à mão em Curitiba.<br>
-				Escrito por mim, auxiliado por IA. <a class="colophon__link" href="<?php echo esc_url( home_url( '/sobre/#colofao' ) ); ?>">Como este site é feito</a>.
+				<a class="colophon__link" href="<?php echo esc_url( home_url( '/sobre/' ) ); ?>">Saiba mais sobre mim e o blog</a>.
 			</p>
+			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
+				<p class="natal-colophon-note">&#10022; Boas festas e um ótimo <?php echo esc_html( (string) ( (int) date_i18n( 'Y' ) + 1 ) ); ?>.</p>
+			<?php endif; ?>
 		</div>
 
 		<section class="colophon__selo" aria-label="Selo Entreblogs">

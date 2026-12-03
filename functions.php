@@ -26,6 +26,14 @@ $vc_style_path = __DIR__ . '/style.css';
 define( 'VC_VERSAO', file_exists( $vc_style_path ) ? (string) filemtime( $vc_style_path ) : '1791744180000' );
 
 /**
+ * Modo sazonal de Natal.
+ * Para reverter em janeiro, basta alterar para `false` e fazer deploy.
+ */
+if ( ! defined( 'VC_MODO_NATAL' ) ) {
+	define( 'VC_MODO_NATAL', true );
+}
+
+/**
  * Retorna o carimbo dinâmico de modificação do arquivo (cache-busting dinâmico granular).
  * Se o arquivo específico foi editado, o navegador baixa a versão nova na hora sem afetar os outros.
  */
@@ -94,9 +102,29 @@ add_action(
 		 */
 		wp_enqueue_script( 'vc-site', get_theme_file_uri( 'assets/site.js' ), array(), vc_asset_ver( 'assets/site.js' ), true );
 
+		if ( VC_MODO_NATAL ) {
+			wp_enqueue_style( 'vc-natal', get_theme_file_uri( 'assets/natal.css' ), array( 'vc-substack-stage2' ), vc_asset_ver( 'assets/natal.css' ) );
+			wp_enqueue_script( 'vc-natal', get_theme_file_uri( 'assets/natal.js' ), array(), vc_asset_ver( 'assets/natal.js' ), true );
+		}
+
+		if ( is_page( 'blogmas' ) ) {
+			wp_enqueue_style( 'vc-blogmas', get_theme_file_uri( 'assets/blogmas.css' ), array( 'vc-substack-stage2' ), vc_asset_ver( 'assets/blogmas.css' ) );
+			wp_enqueue_script( 'vc-blogmas', get_theme_file_uri( 'assets/blogmas.js' ), array(), vc_asset_ver( 'assets/blogmas.js' ), true );
+		}
+
 		if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 			wp_enqueue_script( 'comment-reply' );
 		}
+	}
+);
+
+add_filter(
+	'body_class',
+	static function ( array $classes ): array {
+		if ( VC_MODO_NATAL ) {
+			$classes[] = 'vc-natal';
+		}
+		return $classes;
 	}
 );
 
@@ -2879,3 +2907,5 @@ add_action(
 	},
 	1
 );
+
+require_once get_theme_file_path( 'inc/image-rights-schema.php' );

@@ -172,6 +172,9 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 
 <body <?php body_class(); ?>>
 <a class="skip-link" href="#conteudo">pular para o conteúdo</a>
+<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
+<canvas class="natal-snow-canvas" id="natal-snow-canvas" aria-hidden="true"></canvas>
+<?php endif; ?>
 
 <?php
 /*
@@ -221,11 +224,23 @@ $vc_eh_assinar = is_page( 'assinar' );
 <header class="masthead masthead--substack" data-masthead>
 	<div class="masthead__top">
 		<a class="masthead__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
+				<svg class="natal-hat" viewBox="0 0 32 26" fill="none" aria-hidden="true">
+					<path d="M5 19 C7 7, 17 3, 27 8 C23 11, 21 15, 22 19 Z" fill="#b83232" />
+					<rect x="3" y="18" width="21" height="5" rx="2.5" fill="#f7f5f0" />
+					<circle cx="27.5" cy="9" r="3" fill="#f7f5f0" />
+				</svg>
+			<?php endif; ?>
 			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) ); ?>" alt="" width="36" height="36" />
 			<span>Vinicius Oliveira</span>
 		</a>
 
 		<nav id="mobile-nav-drawer" class="masthead__nav" aria-label="navegação principal" data-mobile-nav>
+			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) :
+				$vc_eh_blogmas = is_page( 'blogmas' );
+			?>
+				<a href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>" class="masthead__nav-blogmas<?php echo $vc_eh_blogmas ? ' is-active' : ''; ?>"<?php echo $vc_eh_blogmas ? ' aria-current="page"' : ''; ?>>&#10022; blogmas</a>
+			<?php endif; ?>
 			<?php foreach ( $vc_nav_itens as $vc_item ) :
 				$vc_ativo = is_page( $vc_item['slug'] );
 			?>
@@ -236,6 +251,10 @@ $vc_eh_assinar = is_page( 'assinar' );
 
 		<div class="masthead__actions">
 			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="btn-rss-pill masthead__cta-mobile<?php echo $vc_eh_assinar ? ' is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS">assinar</a>
+
+			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
+				<button class="natal-snow-toggle" type="button" data-natal-snow-toggle aria-pressed="true" title="Pausar neve" aria-label="Pausar neve"><?php echo vc_icone( 'snowflake', 17 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+			<?php endif; ?>
 
 			<button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="tema escuro">
 				<span class="theme-toggle__icon theme-toggle__icon--light"><?php echo vc_icone( 'sun', 17 ); ?></span>
@@ -255,10 +274,35 @@ $vc_eh_assinar = is_page( 'assinar' );
 		</div>
 	<?php endif; ?>
 </header>
+<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
+<div class="natal-garland" aria-hidden="true">
+	<svg class="natal-garland__svg" viewBox="0 0 960 22" preserveAspectRatio="none" fill="none">
+		<path d="M0 2 Q 80 14, 160 3 T 320 3 T 480 3 T 640 3 T 800 3 T 960 2" stroke="var(--color-border-strong)" stroke-width="1" fill="none" />
+		<circle class="natal-bulb" cx="45" cy="9" r="2.6" fill="#f0c46c" />
+		<circle class="natal-bulb" cx="115" cy="9" r="2.5" fill="#d45d5d" />
+		<circle class="natal-bulb" cx="200" cy="9" r="2.6" fill="#6bb38a" />
+		<circle class="natal-bulb" cx="280" cy="9" r="2.5" fill="#fff0c2" />
+		<circle class="natal-bulb" cx="360" cy="9" r="2.6" fill="#f0c46c" />
+		<circle class="natal-bulb" cx="440" cy="9" r="2.5" fill="#d45d5d" />
+		<circle class="natal-bulb" cx="520" cy="9" r="2.6" fill="#6bb38a" />
+		<circle class="natal-bulb" cx="600" cy="9" r="2.5" fill="#fff0c2" />
+		<circle class="natal-bulb" cx="680" cy="9" r="2.6" fill="#f0c46c" />
+		<circle class="natal-bulb" cx="760" cy="9" r="2.5" fill="#d45d5d" />
+		<circle class="natal-bulb" cx="840" cy="9" r="2.6" fill="#6bb38a" />
+		<circle class="natal-bulb" cx="915" cy="9" r="2.5" fill="#fff0c2" />
+	</svg>
+</div>
+<?php endif; ?>
 <div class="mobile-nav-backdrop" data-menu-backdrop aria-hidden="true"></div>
 
 <div class="topics-bar">
 	<div class="topics-bar__inner">
+		<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
+			<a class="topics-bar__item topics-bar__item--blogmas<?php echo is_page( 'blogmas' ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>"<?php echo is_page( 'blogmas' ) ? ' aria-current="page"' : ''; ?>>
+				<span aria-hidden="true">&#10022;</span>
+				<span>blogmas</span>
+			</a>
+		<?php endif; ?>
 		<?php
 		// 1. Busca todas as categorias com posts calculados em tempo real
 		$vc_todos_temas = get_categories( array(
