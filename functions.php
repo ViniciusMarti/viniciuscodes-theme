@@ -2033,7 +2033,7 @@ function vc_canonical(): string {
  * que o Google mostra.
  */
 function vc_descricao(): string {
-	$padrao = get_bloginfo( 'description' ) ?: 'Tecnologia, dados e vida — um blog pessoal de Vinicius Oliveira.';
+	$padrao = get_bloginfo( 'description' ) ?: 'Tecnologia, dados e vida — um blog pessoal de Vinicius Codes.';
 	$texto  = '';
 
 	if ( is_front_page() ) {
@@ -2042,14 +2042,14 @@ function vc_descricao(): string {
 		 * mostra para quem procura pelo nome do blog, e ali cabe o que o blog
 		 * cobre, não só o que ele é. É a mesma frase do site Astro.
 		 */
-		$texto = 'Tecnologia, dados e vida — blog pessoal de Vinicius Oliveira. Textos sobre tecnologia, autismo e TDAH (AuDHD), leituras e vida em Curitiba.';
+		$texto = 'Tecnologia, dados e vida — blog pessoal de Vinicius Codes. Textos sobre tecnologia, autismo e TDAH (AuDHD), leituras e vida em Curitiba.';
 	} elseif ( is_singular() ) {
 		$id = (int) get_queried_object_id();
 
 		if ( is_page_template( 'page-templates/lista-de-posts.php' ) ) {
 			$total = (int) wp_count_posts( 'post' )->publish;
 			/* translators: %d: número de textos publicados. */
-			$texto = sprintf( 'Os %d textos do blog pessoal de Vinicius Oliveira, do mais recente para o mais antigo.', $total );
+			$texto = sprintf( 'Os %d textos do blog pessoal de Vinicius Codes, do mais recente para o mais antigo.', $total );
 		} elseif ( is_page( 'leituras' ) || is_page_template( 'page-leituras.php' ) ) {
 			$texto = 'O que estou lendo agora, os livros que já concluí, os que abandonei pelo caminho e a minha estante completa sincronizada com o Notion.';
 		} else {
@@ -2064,7 +2064,7 @@ function vc_descricao(): string {
 
 		if ( $termo instanceof WP_Term ) {
 			/* translators: %s: nome do tema. */
-			$texto = sprintf( 'Tema %s do blog pessoal de Vinicius Oliveira.', $termo->name );
+			$texto = sprintf( 'Tema %s do blog pessoal de Vinicius Codes.', $termo->name );
 		}
 	}
 
@@ -2278,7 +2278,7 @@ add_action(
 		$manifesto = array(
 			'name'             => 'viniciuscodes',
 			'short_name'       => 'viniciuscodes',
-			'description'      => get_bloginfo( 'description' ) ?: 'Tecnologia, dados e vida — um blog pessoal de Vinicius Oliveira.',
+			'description'      => get_bloginfo( 'description' ) ?: 'Tecnologia, dados e vida — um blog pessoal de Vinicius Codes.',
 			'start_url'        => '/',
 			'scope'            => '/',
 			'display'          => 'standalone',

@@ -232,7 +232,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 				</svg>
 			<?php endif; ?>
 			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) ); ?>" alt="" width="36" height="36" />
-			<span>Vinicius Oliveira</span>
+			<span>Vinicius Codes</span>
 		</a>
 
 		<nav id="mobile-nav-drawer" class="masthead__nav" aria-label="navegação principal" data-mobile-nav>
