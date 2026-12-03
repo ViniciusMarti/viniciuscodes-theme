@@ -185,7 +185,7 @@ add_action(
 		$ano       = get_the_date( 'Y', $post_id );
 		$ano       = '' !== $ano ? $ano : date_i18n( 'Y' );
 		$autor_url = home_url( '/sobre/' );
-		$licenca   = home_url( '/sobre/#direitos-autorais' );
+		$licenca   = home_url( '/privacidade/#direitos-autorais' );
 		$contato   = home_url( '/contato/' );
 
 		$graph = array();

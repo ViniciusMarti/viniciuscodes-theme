@@ -24,6 +24,8 @@
 				<span class="colophon__sep" aria-hidden="true">·</span>
 				<a class="colophon__link" href="<?php echo esc_url( home_url( '/contato/' ) ); ?>">contato</a>
 				<span class="colophon__sep" aria-hidden="true">·</span>
+				<a class="colophon__link" href="<?php echo esc_url( home_url( '/privacidade/' ) ); ?>">privacidade</a>
+				<span class="colophon__sep" aria-hidden="true">·</span>
 				<a class="colophon__link" href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" title="Assinar por RSS ou E-mail (alimentador de textos para acompanhar novas publicações sem depender de algoritmos)">assinar por rss</a>
 			</nav>
 
