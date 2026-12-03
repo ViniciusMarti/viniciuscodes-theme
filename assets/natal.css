@@ -86,13 +86,13 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
   margin: 0 auto;
 }
 
-/* Camada fixa de neve em Canvas (leve e sem bloquear cliques) */
+/* Camada fixa de neve em Canvas (leve, sutil e abaixo do cabeçalho) */
 .natal-snow-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 120;
+  z-index: 80;
   pointer-events: none;
 }
 
