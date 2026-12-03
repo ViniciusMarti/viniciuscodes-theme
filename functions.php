@@ -2987,7 +2987,15 @@ add_filter(
 		}
 
 		if ( $eh_autor ) {
-			$args['url']          = get_theme_file_uri( 'assets/icons/favicon.svg' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon.svg' );
+			$accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? strtolower( (string) $_SERVER['HTTP_ACCEPT'] ) : '';
+			$uri    = isset( $_SERVER['REQUEST_URI'] ) ? strtolower( (string) $_SERVER['REQUEST_URI'] ) : '';
+			$eh_ap  = false !== strpos( $accept, 'application/activity+json' )
+				|| false !== strpos( $accept, 'application/ld+json' )
+				|| false !== strpos( $uri, '/wp-json/activitypub/' )
+				|| ( defined( 'DOING_CRON' ) && DOING_CRON );
+
+			$arquivo              = $eh_ap ? 'assets/icons/avatar-fediverse.png' : 'assets/icons/favicon.svg';
+			$args['url']          = get_theme_file_uri( $arquivo ) . '?v=' . vc_asset_ver( $arquivo );
 			$args['found_avatar'] = true;
 		}
 
