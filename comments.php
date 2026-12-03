@@ -52,12 +52,28 @@ if ( post_password_required() ) {
 
 								<div class="post-comment__reply">
 									<?php
+									$vc_comment_likes = (int) get_comment_meta( (int) $comment->comment_ID, '_vc_curtidas', true );
+									?>
+									<button
+										type="button"
+										class="post-comment__like"
+										data-comment-like-id="<?php echo (int) $comment->comment_ID; ?>"
+										aria-pressed="false"
+										aria-label="<?php echo esc_attr( sprintf( 'Curtir comentário (%d)', $vc_comment_likes ) ); ?>"
+									>
+										<svg class="post-comment__like-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+											<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+										</svg>
+										<span>curtir</span>
+										<span class="post-comment__like-count"<?php echo $vc_comment_likes > 0 ? '' : ' hidden'; ?>><?php echo (int) $vc_comment_likes; ?></span>
+									</button>
+									<?php
 									comment_reply_link(
 										array_merge(
 											$args,
 											array(
-												'depth'     => $depth,
-												'max_depth' => $args['max_depth'],
+												'depth'      => $depth,
+												'max_depth'  => $args['max_depth'],
 												'reply_text' => 'responder',
 											)
 										)

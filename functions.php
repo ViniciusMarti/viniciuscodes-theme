@@ -2857,6 +2857,33 @@ add_action(
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			'vinicius/v1',
+			'/curtir-comentario/(?P<id>\d+)',
+			array(
+				'methods'             => 'POST',
+				'callback'            => static function ( WP_REST_Request $request ) {
+					$comment_id = (int) $request->get_param( 'id' );
+					$comment    = $comment_id > 0 ? get_comment( $comment_id ) : null;
+					if ( ! $comment || '1' !== (string) $comment->comment_approved ) {
+						return new WP_Error( 'comentario_invalido', 'Comentário não encontrado', array( 'status' => 404 ) );
+					}
+
+					$curtidas = (int) get_comment_meta( $comment_id, '_vc_curtidas', true );
+					$curtidas++;
+					update_comment_meta( $comment_id, '_vc_curtidas', $curtidas );
+
+					return rest_ensure_response(
+						array(
+							'sucesso'  => true,
+							'curtidas' => $curtidas,
+						)
+					);
+				},
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 );
 

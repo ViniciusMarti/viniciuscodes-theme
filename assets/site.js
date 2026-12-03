@@ -268,6 +268,70 @@
 	}
 
 	/* ------------------------------------------- filtros da estante (/leituras/) */
+	/* =========================================================================
+	   CURTIR COMENTÁRIOS
+	   ========================================================================= */
+	var botoesCurtirComentario = document.querySelectorAll('[data-comment-like-id]');
+
+	if (botoesCurtirComentario.length) {
+		botoesCurtirComentario.forEach(function (btn) {
+			var commentId = btn.getAttribute('data-comment-like-id');
+			if (!commentId) {
+				return;
+			}
+
+			var chave = 'vc_comment_liked_' + commentId;
+			var jaCurtiu = false;
+			try {
+				jaCurtiu = localStorage.getItem(chave) === '1';
+			} catch (e) {
+				jaCurtiu = false;
+			}
+
+			if (jaCurtiu) {
+				btn.classList.add('is-liked');
+				btn.setAttribute('aria-pressed', 'true');
+			}
+
+			btn.addEventListener('click', function () {
+				if (btn.classList.contains('is-liked') || btn.disabled) {
+					return;
+				}
+				btn.disabled = true;
+
+				fetch('/wp-json/vinicius/v1/curtir-comentario/' + commentId, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json'
+					}
+				})
+					.then(function (res) {
+						return res.json();
+					})
+					.then(function (dados) {
+						if (dados && typeof dados.curtidas !== 'undefined') {
+							var countEl = btn.querySelector('.post-comment__like-count');
+							if (countEl) {
+								countEl.textContent = String(dados.curtidas);
+								countEl.hidden = dados.curtidas <= 0;
+							}
+							btn.classList.add('is-liked');
+							btn.setAttribute('aria-pressed', 'true');
+							btn.setAttribute('aria-label', 'Comentário curtido (' + dados.curtidas + ')');
+							try {
+								localStorage.setItem(chave, '1');
+							} catch (e) {
+								/* ignora erro de armazenamento */
+							}
+						}
+					})
+					.finally(function () {
+						btn.disabled = false;
+					});
+			});
+		});
+	}
+
 	var raizLeituras = document.querySelector('[data-readings-root]');
 
 	if (raizLeituras) {

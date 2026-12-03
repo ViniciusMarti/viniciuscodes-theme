@@ -1316,18 +1316,22 @@ details.topics-dropdown-details[open] .topics-arrow {
   margin-bottom: 0;
 }
 
-/* Botão de Responder (réplica / tréplica) */
+/* Botões de Ação do Comentário (curtir + responder) */
 .post-comment__reply {
   margin-top: 0.85rem;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .post-comment__reply a,
-.post-comment .comment-reply-link {
+.post-comment .comment-reply-link,
+.post-comment__like {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
+  font-family: inherit;
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--color-meta);
@@ -1336,14 +1340,32 @@ details.topics-dropdown-details[open] .topics-arrow {
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
   text-decoration: none;
+  cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .post-comment__reply a:hover,
-.post-comment .comment-reply-link:hover {
+.post-comment .comment-reply-link:hover,
+.post-comment__like:hover {
   color: var(--color-accent);
   border-color: var(--color-accent);
   background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+.post-comment__like.is-liked {
+  color: var(--color-accent-text);
+  border-color: var(--color-accent);
+  background: var(--color-highlight-bg);
+  cursor: default;
+}
+
+.post-comment__like.is-liked .post-comment__like-icon {
+  fill: currentColor;
+}
+
+.post-comment__like-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 /* Réplicas e Tréplicas (Filhos aninhados com linhas conectoras) */
