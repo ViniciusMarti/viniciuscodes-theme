@@ -271,6 +271,27 @@
 	var raizLeituras = document.querySelector('[data-readings-root]');
 
 	if (raizLeituras) {
+		raizLeituras.addEventListener('click', function (ev) {
+			var btn = ev.target && ev.target.closest ? ev.target.closest('[data-synopsis-toggle]') : null;
+			if (!btn) {
+				return;
+			}
+			var box = btn.closest('[data-reading-synopsis]');
+			if (!box) {
+				return;
+			}
+			var curto = box.querySelector('.reading-synopsis__short');
+			var completo = box.querySelector('.reading-synopsis__full');
+			if (!curto || !completo) {
+				return;
+			}
+			var expandir = completo.hidden;
+			curto.hidden = expandir;
+			completo.hidden = !expandir;
+			btn.textContent = expandir ? 'ler menos' : 'ler mais';
+			btn.setAttribute('aria-expanded', expandir ? 'true' : 'false');
+		});
+
 		var abasLeituras = raizLeituras.querySelectorAll('[data-reading-filter]');
 		var secoesLeituras = raizLeituras.querySelectorAll('[data-reading-section]');
 		var campoBuscaLeituras = raizLeituras.querySelector('[data-reading-search]');

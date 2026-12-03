@@ -3119,6 +3119,34 @@ body.admin-bar .masthead--substack {
   color: var(--color-text);
 }
 
+.reading-synopsis__full p {
+  margin: 0 0 0.65rem;
+}
+
+.reading-synopsis__full p:last-child {
+  margin-bottom: 0;
+}
+
+.reading-synopsis__toggle {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reading-synopsis__toggle:hover {
+  color: var(--color-accent);
+}
+
 .reading-card__actions {
   margin-top: 0.45rem;
 }

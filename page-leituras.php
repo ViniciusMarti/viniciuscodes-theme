@@ -79,6 +79,24 @@ $vc_render_estrelas = static function ( int $nota ): string {
 	);
 };
 
+$vc_render_sinopse = static function ( string $sinopse, int $limite ): string {
+	$texto = trim( $sinopse );
+	if ( '' === $texto ) {
+		return '';
+	}
+
+	$resumo = wp_trim_words( $texto, $limite, '…' );
+	if ( $resumo === $texto ) {
+		return '<p class="reading-card__synopsis">' . esc_html( $texto ) . '</p>';
+	}
+
+	return '<div class="reading-synopsis" data-reading-synopsis>'
+		. '<p class="reading-card__synopsis reading-synopsis__short">' . esc_html( $resumo ) . '</p>'
+		. '<div class="reading-card__synopsis reading-synopsis__full" hidden>' . wpautop( esc_html( $texto ) ) . '</div>'
+		. '<button type="button" class="reading-synopsis__toggle" data-synopsis-toggle aria-expanded="false">ler mais</button>'
+		. '</div>';
+};
+
 // Separa os livros por status
 $vc_lendo        = array();
 $vc_concluidos   = array();
@@ -244,7 +262,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 							</div>
 
 							<?php if ( '' !== $sinopse ) : ?>
-								<p class="reading-card__synopsis"><?php echo esc_html( wp_trim_words( $sinopse, 48, '…' ) ); ?></p>
+								<?php echo $vc_render_sinopse( $sinopse, 48 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php endif; ?>
 
 							<?php if ( '' !== $resenha ) : ?>
@@ -316,7 +334,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 							<?php endif; ?>
 
 							<?php if ( '' !== $sinopse ) : ?>
-								<p class="reading-card__synopsis"><?php echo esc_html( wp_trim_words( $sinopse, 36, '…' ) ); ?></p>
+								<?php echo $vc_render_sinopse( $sinopse, 36 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php endif; ?>
 
 							<?php if ( '' !== $resenha ) : ?>
@@ -382,7 +400,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 							<?php endif; ?>
 
 							<?php if ( '' !== $sinopse ) : ?>
-								<p class="reading-card__synopsis"><?php echo esc_html( wp_trim_words( $sinopse, 32, '…' ) ); ?></p>
+								<?php echo $vc_render_sinopse( $sinopse, 32 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php endif; ?>
 
 							<?php if ( '' !== $resenha ) : ?>
