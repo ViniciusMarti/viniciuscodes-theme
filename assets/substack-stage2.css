@@ -429,14 +429,6 @@ nav.toc-container,
   height: 17px;
 }
 
-/* Remover barra de progresso de leitura */
-.reading-progress-bar,
-#reading-progress-bar {
-  display: none;
-  height: 0;
-  opacity: 0;
-}
-
 /* ===========================================================
    FIXES DE LAYOUT - PAGINAS ESTATICAS (SOBRE, CONTATO, ETC.)
    =========================================================== */
