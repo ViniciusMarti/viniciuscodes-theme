@@ -2964,5 +2964,38 @@ add_filter(
 	20
 );
 
+/**
+ * Usa o avatar local do tema para o autor do blog (sem depender do Gravatar).
+ */
+add_filter(
+	'pre_get_avatar_data',
+	static function ( array $args, $id_or_email ): array {
+		$eh_autor = false;
+		$emails   = array( 'contato@viniciuscodes.com.br', 'vinicius0102m@gmail.com' );
+
+		if ( is_numeric( $id_or_email ) && 1 === (int) $id_or_email ) {
+			$eh_autor = true;
+		} elseif ( $id_or_email instanceof WP_User && 1 === (int) $id_or_email->ID ) {
+			$eh_autor = true;
+		} elseif ( $id_or_email instanceof WP_Comment ) {
+			$email = strtolower( trim( (string) $id_or_email->comment_author_email ) );
+			if ( 1 === (int) $id_or_email->user_id || in_array( $email, $emails, true ) ) {
+				$eh_autor = true;
+			}
+		} elseif ( is_string( $id_or_email ) && in_array( strtolower( trim( $id_or_email ) ), $emails, true ) ) {
+			$eh_autor = true;
+		}
+
+		if ( $eh_autor ) {
+			$args['url']          = get_theme_file_uri( 'assets/images/avatar-email.png' ) . '?v=' . vc_asset_ver( 'assets/images/avatar-email.png' );
+			$args['found_avatar'] = true;
+		}
+
+		return $args;
+	},
+	10,
+	2
+);
+
 require_once get_theme_file_path( 'inc/image-rights-schema.php' );
 require_once get_theme_file_path( 'inc/contact-form.php' );
