@@ -2908,4 +2908,19 @@ add_action(
 	1
 );
 
+/**
+ * Impede que o plugin Webmention sobrescreva o callback editorial de `comments.php`
+ * injetando seu próprio Walker padrão do WordPress em `wp_list_comments_args`.
+ */
+add_filter(
+	'wp_list_comments_args',
+	static function ( array $args ): array {
+		if ( ! empty( $args['callback'] ) && isset( $args['walker'] ) ) {
+			unset( $args['walker'] );
+		}
+		return $args;
+	},
+	20
+);
+
 require_once get_theme_file_path( 'inc/image-rights-schema.php' );
