@@ -75,13 +75,11 @@ add_action(
 			? sprintf( '[Contato] %s — %s', $assunto_limpo, $nome_limpo )
 			: sprintf( '[Contato] Nova mensagem de %s', $nome_limpo );
 
-		$avatar_url = get_theme_file_uri( 'assets/images/avatar-email.png' );
 		$corpo_html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>' . esc_html( $email_subject ) . '</title><style>'
 			. 'body{margin:0;padding:0;background-color:#f9f9f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#242424;}'
 			. '.email-container{max-width:580px;margin:30px auto;background:#fff;border:1px solid #eee;border-radius:8px;overflow:hidden;}'
 			. '.email-header{padding:20px 32px;border-bottom:1px solid #f0f0f0;}'
-			. '.email-brand{display:inline-flex;align-items:center;font-size:15px;font-weight:700;color:#242424;text-decoration:none;}'
-			. '.email-avatar{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:10px;border:1px solid #e5e5e5;}'
+			. '.email-brand{font-size:15px;font-weight:700;color:#242424;text-decoration:none;}'
 			. '.email-body{padding:32px;}'
 			. '.email-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#737373;margin-bottom:8px;}'
 			. '.email-title{font-size:20px;line-height:1.3;font-weight:700;color:#242424;margin:0 0 18px 0;}'
@@ -89,7 +87,7 @@ add_action(
 			. '.email-msg{margin:0;padding:16px;background:#f4f9f6;border-left:3px solid #478c67;border-radius:4px;font-size:15px;line-height:1.65;color:#242424;}'
 			. '.email-footer{padding:20px 32px;background:#fafafa;border-top:1px solid #f0f0f0;font-size:12px;color:#777;}'
 			. '</style></head><body><div class="email-container">'
-			. '<div class="email-header"><a class="email-brand" href="' . esc_url( home_url( '/' ) ) . '"><img class="email-avatar" src="' . esc_url( $avatar_url ) . '" alt="" width="28" height="28" /><span>Vinicius Codes</span></a></div>'
+			. '<div class="email-header"><a class="email-brand" href="' . esc_url( home_url( '/' ) ) . '">Vinicius Codes</a></div>'
 			. '<div class="email-body">'
 			. '<div class="email-label">Mensagem pelo formulário de contato</div>'
 			. '<h1 class="email-title">' . esc_html( '' !== $assunto_limpo ? $assunto_limpo : 'Nova mensagem de ' . $nome_limpo ) . '</h1>'
