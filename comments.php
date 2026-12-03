@@ -32,6 +32,7 @@ if ( post_password_required() ) {
 						<<?php echo $tag; ?> id="comment-<?php comment_ID(); ?>" <?php comment_class( 'post-comment', $comment ); ?>>
 							<article class="post-comment__body">
 								<header class="post-comment__meta">
+									<?php echo get_avatar( $comment, 32, '', '', array( 'class' => 'post-comment__avatar' ) ); ?>
 									<strong class="post-comment__author"><?php comment_author_link(); ?></strong>
 									<span class="post-comment__dot" aria-hidden="true">·</span>
 									<time class="post-comment__date" datetime="<?php comment_time( 'c' ); ?>">
