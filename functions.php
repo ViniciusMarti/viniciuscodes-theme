@@ -102,6 +102,16 @@ add_action(
 		 */
 		wp_enqueue_script( 'vc-site', get_theme_file_uri( 'assets/site.js' ), array(), vc_asset_ver( 'assets/site.js' ), true );
 
+		if ( is_user_logged_in() ) {
+			wp_localize_script(
+				'vc-site',
+				'vcSiteAuth',
+				array(
+					'nonce' => wp_create_nonce( 'wp_rest' ),
+				)
+			);
+		}
+
 		if ( VC_MODO_NATAL ) {
 			wp_enqueue_style( 'vc-natal', get_theme_file_uri( 'assets/natal.css' ), array( 'vc-substack-stage2' ), vc_asset_ver( 'assets/natal.css' ) );
 			wp_enqueue_script( 'vc-natal', get_theme_file_uri( 'assets/natal.js' ), array(), vc_asset_ver( 'assets/natal.js' ), true );
@@ -2873,6 +2883,10 @@ add_action(
 					$curtidas = (int) get_comment_meta( $comment_id, '_vc_curtidas', true );
 					$curtidas++;
 					update_comment_meta( $comment_id, '_vc_curtidas', $curtidas );
+
+					if ( is_user_logged_in() && current_user_can( 'moderate_comments' ) ) {
+						do_action( 'vc_author_liked_comment', $comment_id );
+					}
 
 					return rest_ensure_response(
 						array(

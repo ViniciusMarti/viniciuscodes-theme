@@ -299,11 +299,17 @@
 				}
 				btn.disabled = true;
 
+				var headers = {
+					'Content-Type': 'application/json'
+				};
+				if (window.vcSiteAuth && window.vcSiteAuth.nonce) {
+					headers['X-WP-Nonce'] = window.vcSiteAuth.nonce;
+				}
+
 				fetch('/wp-json/vinicius/v1/curtir-comentario/' + commentId, {
 					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json'
-					}
+					credentials: 'same-origin',
+					headers: headers
 				})
 					.then(function (res) {
 						return res.json();
