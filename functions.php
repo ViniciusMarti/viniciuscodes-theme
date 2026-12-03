@@ -2987,7 +2987,7 @@ add_filter(
 		}
 
 		if ( $eh_autor ) {
-			$args['url']          = get_theme_file_uri( 'assets/images/avatar-email.png' ) . '?v=' . vc_asset_ver( 'assets/images/avatar-email.png' );
+			$args['url']          = get_theme_file_uri( 'assets/icons/favicon.svg' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon.svg' );
 			$args['found_avatar'] = true;
 		}
 
