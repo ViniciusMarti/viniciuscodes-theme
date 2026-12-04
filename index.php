@@ -8,7 +8,9 @@
 get_header();
 
 $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
-
+?>
+<h1 class="sr-only">Vinicius Codes (@viniciuscodes): blog pessoal sobre tecnologia, dados e vida em Curitiba</h1>
+<?php
 if ( have_posts() ) :
 	?>
 	<div class="substack-feed substack-feed--imagens">

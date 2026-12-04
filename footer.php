@@ -30,7 +30,7 @@
 			</nav>
 
 			<p class="colophon__copy">
-				&copy; <?php echo esc_html( date_i18n( 'Y' ) ); ?> @viniciuscodes &middot; Feito à mão em Curitiba.<br>
+				&copy; <?php echo esc_html( date_i18n( 'Y' ) ); ?> @viniciuscodes &middot; Feito à mão em Curitiba &middot; <a class="colophon__link" href="mailto:contato@viniciuscodes.com.br">contato@viniciuscodes.com.br</a>.<br>
 				<a class="colophon__link" href="<?php echo esc_url( home_url( '/sobre/' ) ); ?>">Saiba mais sobre mim e o blog</a>.
 			</p>
 			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>

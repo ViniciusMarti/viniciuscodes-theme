@@ -430,4 +430,97 @@
 		}
 	}
 
+	/* =========================================================================
+	   WEBMCP: FERRAMENTAS PARA AGENTES NO NAVEGADOR (navigator.modelContext)
+	   ========================================================================= */
+	if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+		try {
+			navigator.modelContext.registerTool({
+				name: 'search_posts',
+				description: 'Busca artigos publicados no blog viniciuscodes.com.br por palavra-chave.',
+				inputSchema: {
+					type: 'object',
+					properties: {
+						query: {
+							type: 'string',
+							description: 'Termo de busca para encontrar artigos do blog.'
+						}
+					},
+					required: ['query']
+				},
+				execute: async function (args) {
+					var q = encodeURIComponent((args && args.query) || '');
+					var res = await fetch('/wp-json/wp/v2/posts?per_page=10&search=' + q);
+					var posts = await res.json();
+					return (Array.isArray(posts) ? posts : []).map(function (p) {
+						return {
+							title: p.title && p.title.rendered ? p.title.rendered : '',
+							url: p.link || '',
+							date: p.date || ''
+						};
+					});
+				}
+			});
+
+			navigator.modelContext.registerTool({
+				name: 'get_recent_posts',
+				description: 'Retorna os artigos mais recentes publicados em viniciuscodes.com.br.',
+				inputSchema: {
+					type: 'object',
+					properties: {
+						limit: {
+							type: 'integer',
+							description: 'Quantidade de artigos a retornar (1 a 20).'
+						}
+					}
+				},
+				execute: async function (args) {
+					var limit = Math.max(1, Math.min(20, Number(args && args.limit) || 10));
+					var res = await fetch('/wp-json/wp/v2/posts?per_page=' + limit);
+					var posts = await res.json();
+					return (Array.isArray(posts) ? posts : []).map(function (p) {
+						return {
+							title: p.title && p.title.rendered ? p.title.rendered : '',
+							url: p.link || '',
+							date: p.date || ''
+						};
+					});
+				}
+			});
+
+			navigator.modelContext.registerTool({
+				name: 'navigate_to_page',
+				description: 'Navega para uma das paginas principais do site viniciuscodes.com.br.',
+				inputSchema: {
+					type: 'object',
+					properties: {
+						page: {
+							type: 'string',
+							enum: ['home', 'sobre', 'contato', 'privacidade', 'leituras', 'viagens', 'blogroll', 'assinar'],
+							description: 'Pagina de destino no site.'
+						}
+					},
+					required: ['page']
+				},
+				execute: async function (args) {
+					var map = {
+						home: '/',
+						sobre: '/sobre/',
+						contato: '/contato/',
+						privacidade: '/privacidade/',
+						leituras: '/leituras/',
+						viagens: '/viagens/',
+						blogroll: '/blogroll/',
+						assinar: '/assinar/'
+					};
+					var dest = map[args && args.page] || '/';
+					window.location.href = dest;
+					return { navigatedTo: dest };
+				}
+			});
+		} catch (e) {
+			// Ignora caso o navegador rejeite registro duplicado ou parcial.
+		}
+	}
+
 })();
