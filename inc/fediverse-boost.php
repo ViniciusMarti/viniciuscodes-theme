@@ -17,6 +17,72 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Converte sob demanda (com cache em disco) uma URL local .avif para .jpg (máx. 1200px),
+ * garantindo 100% de compatibilidade com Bluesky, Mastodon, WhatsApp, Telegram e LinkedIn,
+ * que frequentemente falham (HTTP 502) ao tentar processar og:image ou anexos em AVIF.
+ *
+ * @param string $url URL original da imagem.
+ * @return string URL em JPEG (se convertida) ou URL original.
+ */
+function vc_garantir_imagem_social_jpg( string $url ): string {
+	if ( '' === $url || ! class_exists( 'Imagick' ) ) {
+		return $url;
+	}
+
+	$limpa = (string) strtok( $url, '?' );
+	if ( ! preg_match( '/\.avif$/i', $limpa ) ) {
+		return $url;
+	}
+
+	$uploads = wp_upload_dir();
+	$baseurl = isset( $uploads['baseurl'] ) ? (string) $uploads['baseurl'] : '';
+	$basedir = isset( $uploads['basedir'] ) ? (string) $uploads['basedir'] : '';
+
+	if ( '' === $baseurl || '' === $basedir || 0 !== strpos( $limpa, $baseurl ) ) {
+		return $url;
+	}
+
+	$rel  = substr( $limpa, strlen( $baseurl ) );
+	$orig = $basedir . $rel;
+	if ( ! file_exists( $orig ) ) {
+		return $url;
+	}
+
+	$cache_dir = $basedir . '/vc-og-cache';
+	if ( ! is_dir( $cache_dir ) ) {
+		wp_mkdir_p( $cache_dir );
+	}
+
+	$slug     = sanitize_file_name( pathinfo( $orig, PATHINFO_FILENAME ) );
+	$hash     = substr( md5( $rel ), 0, 10 );
+	$jpg_name = $slug . '-' . $hash . '.jpg';
+	$jpg_path = $cache_dir . '/' . $jpg_name;
+	$jpg_url  = $baseurl . '/vc-og-cache/' . $jpg_name;
+
+	if ( ! file_exists( $jpg_path ) || filemtime( $jpg_path ) < filemtime( $orig ) ) {
+		try {
+			$im = new Imagick( $orig );
+			if ( $im->getImageWidth() > 1200 ) {
+				$im->thumbnailImage( 1200, 0 );
+			}
+			$im->setImageBackgroundColor( new ImagickPixel( '#ffffff' ) );
+			$im = $im->mergeImageLayers( Imagick::LAYERMETHOD_FLATTEN );
+			$im->setImageFormat( 'jpeg' );
+			$im->setImageCompressionQuality( 84 );
+			$im->stripImage();
+			$im->writeImage( $jpg_path );
+			$im->clear();
+			$im->destroy();
+			@chmod( $jpg_path, 0644 );
+		} catch ( Throwable $e ) {
+			return $url;
+		}
+	}
+
+	return file_exists( $jpg_path ) ? $jpg_url : $url;
+}
+
+/**
  * Retorna até 5 hashtags estratégicas (sem #) para um post com base em suas categorias.
  *
  * @param int $post_id ID do post.
@@ -149,6 +215,20 @@ add_filter(
 			if ( ! $ja_tem ) {
 				$array['content'] .= "\n<p>" . implode( ' ', $links_html ) . '</p>';
 			}
+		}
+
+		// Garante anexos de imagem em JPEG (compatível com Bluesky/Mastodon/Threads).
+		if ( ! empty( $array['attachment'] ) && is_array( $array['attachment'] ) ) {
+			foreach ( $array['attachment'] as &$att ) {
+				if ( is_array( $att ) && ! empty( $att['url'] ) && is_string( $att['url'] ) ) {
+					$jpg = vc_garantir_imagem_social_jpg( $att['url'] );
+					if ( $jpg !== $att['url'] ) {
+						$att['url']       = $jpg;
+						$att['mediaType'] = 'image/jpeg';
+					}
+				}
+			}
+			unset( $att );
 		}
 
 		return $array;

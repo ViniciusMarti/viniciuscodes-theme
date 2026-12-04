@@ -384,24 +384,28 @@ function vc_midia( string $nome ): string {
  * próprio texto; por fim, cai para a imagem padrão do site.
  */
 function vc_imagem_social( int $post_id = 0 ): string {
+	$url = '';
+
 	if ( $post_id ) {
 		if ( has_post_thumbnail( $post_id ) ) {
-			return (string) get_the_post_thumbnail_url( $post_id, 'full' );
-		}
+			$url = (string) get_the_post_thumbnail_url( $post_id, 'full' );
+		} else {
+			$conteudo = (string) get_post_field( 'post_content', $post_id );
 
-		$conteudo = (string) get_post_field( 'post_content', $post_id );
-
-		if ( preg_match( '/<img[^>]+src="([^"]+)"/', $conteudo, $achado ) ) {
-			return $achado[1];
+			if ( preg_match( '/<img[^>]+src="([^"]+)"/', $conteudo, $achado ) ) {
+				$url = $achado[1];
+			}
 		}
 	}
 
-	$midia = vc_midia( 'og-default.jpg' );
-	if ( ! empty( $midia ) ) {
-		return $midia;
+	if ( '' === $url ) {
+		$midia = vc_midia( 'og-default.jpg' );
+		$url   = ! empty( $midia ) ? $midia : get_theme_file_uri( 'assets/images/og-default.jpg' );
 	}
 
-	return get_theme_file_uri( 'assets/images/og-default.jpg' );
+	return function_exists( 'vc_garantir_imagem_social_jpg' )
+		? vc_garantir_imagem_social_jpg( $url )
+		: $url;
 }
 
 /** Data longa, no formato do site: "25 de setembro de 2026". */
