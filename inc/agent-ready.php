@@ -407,7 +407,7 @@ function vc_render_markdown_response(): void {
 			)
 		);
 		foreach ( $posts as $p ) {
-			$out[] = sprintf( '- [%s](%s) — %s', wp_strip_all_tags( get_the_title( $p ) ), get_permalink( $p ), get_the_date( 'Y-m-d', $p ) );
+			$out[] = sprintf( '- [%s](%s) (%s)', wp_strip_all_tags( get_the_title( $p ) ), get_permalink( $p ), get_the_date( 'Y-m-d', $p ) );
 		}
 
 		echo implode( "\n", $out ) . "\n";
