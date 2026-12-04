@@ -3012,3 +3012,4 @@ add_filter(
 require_once get_theme_file_path( 'inc/image-rights-schema.php' );
 require_once get_theme_file_path( 'inc/contact-form.php' );
 require_once get_theme_file_path( 'inc/fediverse-boost.php' );
+require_once get_theme_file_path( 'inc/bluesky-autopost.php' );
