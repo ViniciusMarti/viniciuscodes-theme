@@ -113,6 +113,7 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 	<meta name="twitter:description" content="<?php echo esc_attr( $vc_descricao ); ?>" />
 	<meta name="twitter:image" content="<?php echo esc_url( $vc_imagem ); ?>" />
 	<meta name="twitter:image:alt" content="<?php echo esc_attr( $vc_titulo ); ?>" />
+	<meta name="fediverse:creator" content="@viniciuscodes@viniciuscodes.com.br" />
 
 	<?php
 	/*
