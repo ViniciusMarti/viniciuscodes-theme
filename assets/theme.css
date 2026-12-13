@@ -397,37 +397,6 @@ a {
   color: var(--color-accent);
 }
 
-/* Ocultar qualquer sumario remanescente (TOC) */
-.toc-container,
-nav.toc-container,
-.prose .toc-container {
-  display: none;
-}
-
-/* Footer Social Icons & Compact Alignment */
-.footer-social-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  color: var(--color-meta);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-.footer-social-icon:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-  transform: translateY(-2px);
-}
-.footer-social-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
 /* ===========================================================
    FIXES DE LAYOUT - PAGINAS ESTATICAS (SOBRE, CONTATO, ETC.)
    =========================================================== */
@@ -1285,8 +1254,7 @@ details.topics-dropdown-details[open] .topics-arrow {
 }
 
 .post-comment__reply a,
-.post-comment .comment-reply-link,
-.post-comment__like {
+.post-comment .comment-reply-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -1304,27 +1272,10 @@ details.topics-dropdown-details[open] .topics-arrow {
 }
 
 .post-comment__reply a:hover,
-.post-comment .comment-reply-link:hover,
-.post-comment__like:hover {
+.post-comment .comment-reply-link:hover {
   color: var(--color-accent);
   border-color: var(--color-accent);
   background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-}
-
-.post-comment__like.is-liked {
-  color: var(--color-accent-text);
-  border-color: var(--color-accent);
-  background: var(--color-highlight-bg);
-  cursor: default;
-}
-
-.post-comment__like.is-liked .post-comment__like-icon {
-  fill: currentColor;
-}
-
-.post-comment__like-count {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
 }
 
 /* Réplicas e Tréplicas (Filhos aninhados com linhas conectoras) */
