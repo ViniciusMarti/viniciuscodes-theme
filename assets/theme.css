@@ -53,6 +53,7 @@
 }
 
 html[data-theme="dark"], body.theme-dark {
+  color-scheme: dark;
   --color-bg: #141715;
   --color-surface: #1c201d;
   --color-card-bg: #1c201d;
@@ -69,6 +70,7 @@ html[data-theme="dark"], body.theme-dark {
 }
 
 html[data-theme="light"] {
+  color-scheme: light;
   --color-bg: #ffffff;
   --color-surface: #f9f9f8;
   --color-card-bg: #ffffff;
@@ -521,7 +523,13 @@ a {
   width: 100%;
   max-width: 210px;
   height: auto;
-  border-radius: 6px;
+  border-radius: 4px;
+}
+
+[data-theme="dark"] .colophon__selo-img {
+  border: 1px solid var(--color-border);
+  opacity: 0.88;
+  filter: brightness(0.92);
 }
 
 @media (max-width: 680px) {
@@ -540,7 +548,7 @@ a {
   }
 
   .colophon__selo {
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 
@@ -1009,9 +1017,9 @@ details.topics-dropdown-details[open] .topics-arrow {
     justify-content: flex-start;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 4px 28px 4px 16px;
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    padding: 4px 40px 4px 16px;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 48px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 48px), transparent 100%);
   }
 
   .topics-bar > div::-webkit-scrollbar,
@@ -1487,9 +1495,8 @@ ol.children {
   font-weight: 700;
 }
 
-.theme-toggle:focus:not(:focus-visible),
-.menu-toggle:focus:not(:focus-visible),
-.natal-snow-toggle:focus:not(:focus-visible) {
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
   outline: none;
 }
 
