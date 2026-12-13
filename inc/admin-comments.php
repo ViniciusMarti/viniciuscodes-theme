@@ -5,6 +5,7 @@
  * Adiciona:
  * 1. Abas de filtro "Sem resposta" e "Respondidos" no topo da lista.
  * 2. Coluna "Status" com etiquetas visuais no padrão nativo do ClassicPress.
+ * 3. Prévia das respostas do autor logo abaixo do comentário do visitante.
  *
  * @package ViniciusCodes
  */
@@ -58,42 +59,47 @@ function vc_admin_comments_current_filter(): string {
 }
 
 /**
- * Retorna um mapa (comment_ID => true) de todos os comentários que já receberam
- * pelo menos uma resposta aprovada de um administrador.
+ * Retorna um mapa (comment_parent => lista de respostas aprovadas do admin),
+ * em uma única consulta por requisição.
  *
- * @return array<int, bool>
+ * @return array<int, array<int, object>>
  */
-function vc_admin_answered_comment_ids(): array {
-	static $answered = null;
+function vc_admin_replies_by_parent(): array {
+	static $map = null;
 
-	if ( null !== $answered ) {
-		return $answered;
+	if ( null !== $map ) {
+		return $map;
 	}
 
 	global $wpdb;
 
 	$admin_ids = vc_admin_comment_author_ids();
 	if ( empty( $admin_ids ) ) {
-		$answered = array();
-		return $answered;
+		$map = array();
+		return $map;
 	}
 
 	$ids_sql = implode( ',', $admin_ids );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	$parent_ids = $wpdb->get_col(
-		"SELECT DISTINCT comment_parent
+	$rows = $wpdb->get_results(
+		"SELECT comment_ID, comment_parent, comment_author, comment_date, comment_content
 		 FROM {$wpdb->comments}
 		 WHERE comment_parent > 0
 		   AND comment_approved = '1'
-		   AND user_id IN ({$ids_sql})"
+		   AND user_id IN ({$ids_sql})
+		 ORDER BY comment_date ASC, comment_ID ASC"
 	);
 
-	$answered = array();
-	foreach ( (array) $parent_ids as $pid ) {
-		$answered[ (int) $pid ] = true;
+	$map = array();
+	foreach ( (array) $rows as $row ) {
+		$pid = (int) $row->comment_parent;
+		if ( ! isset( $map[ $pid ] ) ) {
+			$map[ $pid ] = array();
+		}
+		$map[ $pid ][] = $row;
 	}
 
-	return $answered;
+	return $map;
 }
 
 /**
@@ -243,8 +249,13 @@ function vc_admin_comments_filter_clauses( array $clauses, WP_Comment_Query $que
 		return $clauses;
 	}
 
-	// Evita interferir em consultas internas auxiliares (como contagem por post).
-	if ( ! empty( $query->query_vars['post_id'] ) || ! empty( $query->query_vars['parent'] ) ) {
+	// Evita interferir nas contagens das outras abas (Meu, Pendente, Aprovados, Spam, Lixo)
+	// e em consultas internas auxiliares (como contagem por post).
+	$status = $query->query_vars['status'] ?? 'all';
+	if ( '' !== $status && 'all' !== $status ) {
+		return $clauses;
+	}
+	if ( ! empty( $query->query_vars['user_id'] ) || ! empty( $query->query_vars['post_id'] ) || ! empty( $query->query_vars['parent'] ) ) {
 		return $clauses;
 	}
 
@@ -272,6 +283,60 @@ function vc_admin_comments_filter_clauses( array $clauses, WP_Comment_Query $que
 	return $clauses;
 }
 add_filter( 'comments_clauses', 'vc_admin_comments_filter_clauses', 10, 2 );
+
+/**
+ * Exibe as respostas do autor logo abaixo do texto do comentário do visitante
+ * na tela de Comentários do painel.
+ *
+ * @param string          $comment_text HTML do comentário.
+ * @param WP_Comment|null $comment      Objeto do comentário.
+ * @return string
+ */
+function vc_admin_comments_append_inline_replies( string $comment_text, $comment = null ): string {
+	if ( ! is_admin() || wp_doing_ajax() || ! ( $comment instanceof WP_Comment ) ) {
+		return $comment_text;
+	}
+
+	global $pagenow;
+	if ( 'edit-comments.php' !== $pagenow ) {
+		return $comment_text;
+	}
+
+	$comment_id = (int) $comment->comment_ID;
+	$admin_ids  = vc_admin_comment_author_ids();
+	if ( in_array( (int) $comment->user_id, $admin_ids, true ) ) {
+		return $comment_text;
+	}
+
+	$replies_map = vc_admin_replies_by_parent();
+	if ( empty( $replies_map[ $comment_id ] ) ) {
+		return $comment_text;
+	}
+
+	$date_format = get_option( 'date_format', 'd/m/Y' );
+	$time_format = get_option( 'time_format', 'H:i' );
+
+	$html = '<div class="vc-admin-inline-replies">';
+	foreach ( $replies_map[ $comment_id ] as $reply ) {
+		$reply_id   = (int) $reply->comment_ID;
+		$edit_url   = admin_url( 'comment.php?action=editcomment&c=' . $reply_id );
+		$reply_date = mysql2date( $date_format . ' \à\s ' . $time_format, $reply->comment_date );
+		$reply_body = wpautop( esc_html( trim( (string) $reply->comment_content ) ) );
+
+		$html .= '<div class="vc-admin-inline-reply">';
+		$html .= '<div class="vc-admin-inline-reply-meta">';
+		$html .= '<strong>' . esc_html__( 'Sua resposta', 'viniciuscodes' ) . '</strong>';
+		$html .= ' <span class="vc-admin-inline-reply-date">' . esc_html( $reply_date ) . '</span>';
+		$html .= ' <a class="vc-admin-inline-reply-edit" href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Editar', 'viniciuscodes' ) . '</a>';
+		$html .= '</div>';
+		$html .= '<div class="vc-admin-inline-reply-body">' . $reply_body . '</div>';
+		$html .= '</div>';
+	}
+	$html .= '</div>';
+
+	return $comment_text . $html;
+}
+add_filter( 'comment_text', 'vc_admin_comments_append_inline_replies', 20, 2 );
 
 /**
  * Adiciona a coluna "Status" na tabela de comentários do painel.
@@ -327,8 +392,8 @@ function vc_admin_comments_custom_column( string $column, int $comment_id ): voi
 		return;
 	}
 
-	$answered_map = vc_admin_answered_comment_ids();
-	if ( isset( $answered_map[ $comment_id ] ) ) {
+	$replies_map = vc_admin_replies_by_parent();
+	if ( ! empty( $replies_map[ $comment_id ] ) ) {
 		echo '<span class="vc-comment-badge vc-comment-badge-answered">' . esc_html__( 'Respondido', 'viniciuscodes' ) . '</span>';
 		return;
 	}
@@ -338,7 +403,7 @@ function vc_admin_comments_custom_column( string $column, int $comment_id ): voi
 add_action( 'manage_comments_custom_column', 'vc_admin_comments_custom_column', 10, 2 );
 
 /**
- * Enfileira o CSS das etiquetas apenas na tela de Comentários do admin.
+ * Enfileira o CSS das etiquetas e respostas apenas na tela de Comentários do admin.
  *
  * @param string $hook_suffix Tela atual do wp-admin.
  */

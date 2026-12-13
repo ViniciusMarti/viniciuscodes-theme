@@ -1,4 +1,4 @@
-/* Etiquetas de status na tela de Comentários (padrão nativo ClassicPress) */
+/* Etiquetas e respostas inline na tela de Comentários (padrão nativo ClassicPress) */
 
 .wp-list-table .column-vc_reply_status {
 	width: 120px;
@@ -37,4 +37,52 @@
 	background-color: #f6f7f7;
 	border-color: #dcdcde;
 	color: #646970;
+}
+
+.vc-admin-inline-replies {
+	margin-top: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.vc-admin-inline-reply {
+	background-color: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-left: 3px solid #00a32a;
+	border-radius: 2px;
+	padding: 8px 10px;
+}
+
+.vc-admin-inline-reply-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 4px;
+	font-size: 12px;
+	color: #50575e;
+}
+
+.vc-admin-inline-reply-date {
+	color: #646970;
+}
+
+.vc-admin-inline-reply-edit {
+	margin-left: auto;
+	text-decoration: none;
+}
+
+.vc-admin-inline-reply-edit:hover {
+	text-decoration: underline;
+}
+
+.vc-admin-inline-reply-body p {
+	margin: 0 0 6px;
+	font-size: 13px;
+	color: #2c3338;
+}
+
+.vc-admin-inline-reply-body p:last-child {
+	margin-bottom: 0;
 }
