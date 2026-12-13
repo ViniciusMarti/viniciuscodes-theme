@@ -122,7 +122,6 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 	<meta name="twitter:description" content="<?php echo esc_attr( $vc_descricao ); ?>" />
 	<meta name="twitter:image" content="<?php echo esc_url( $vc_imagem ); ?>" />
 	<meta name="twitter:image:alt" content="<?php echo esc_attr( $vc_titulo ); ?>" />
-	<meta name="fediverse:creator" content="@viniciuscodes@viniciuscodes.com.br" />
 
 	<?php
 	/*
@@ -254,11 +253,11 @@ $vc_eh_assinar = is_page( 'assinar' );
 			?>
 				<a href="<?php echo esc_url( $vc_item['url'] ); ?>"<?php echo $vc_ativo ? ' aria-current="page" class="is-active"' : ''; ?>><?php echo esc_html( $vc_item['label'] ); ?></a>
 			<?php endforeach; ?>
-			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="btn-rss-pill<?php echo $vc_eh_assinar ? ' is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS (alimentador de textos para acompanhar novas publicações sem depender de algoritmos)">assinar (rss)</a>
+			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="<?php echo $vc_eh_assinar ? 'is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS ou e-mail">assinar</a>
 		</nav>
 
 		<div class="masthead__actions">
-			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="btn-rss-pill masthead__cta-mobile<?php echo $vc_eh_assinar ? ' is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS">assinar</a>
+			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="masthead__cta-mobile<?php echo $vc_eh_assinar ? ' is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS">rss</a>
 
 			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
 				<button class="natal-snow-toggle" type="button" data-natal-snow-toggle aria-pressed="true" title="Pausar neve" aria-label="Pausar neve"><?php echo vc_icone( 'snowflake', 17 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
@@ -275,12 +274,6 @@ $vc_eh_assinar = is_page( 'assinar' );
 			</button>
 		</div>
 	</div>
-
-	<?php if ( is_singular( 'post' ) ) : ?>
-		<div class="reading-progress" aria-hidden="true">
-			<div class="reading-progress__bar" data-reading-progress></div>
-		</div>
-	<?php endif; ?>
 </header>
 <?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
 <div class="natal-garland" aria-hidden="true">
@@ -327,10 +320,8 @@ $vc_eh_assinar = is_page( 'assinar' );
 		// Renderiza os Top 5 (sempre visíveis no desktop e mobile)
 		foreach ( $vc_top_5 as $vc_t ) :
 			$vc_href = '/tema/' . $vc_t->slug . '/';
-			$vc_icone_svg = vc_icone( vc_icone_do_tema( $vc_t->slug ), 15 );
 		?>
 			<a class="topics-bar__item" href="<?php echo esc_url( $vc_href ); ?>">
-				<span class="topics-bar__icon"><?php echo $vc_icone_svg; ?></span>
 				<span><?php echo esc_html( mb_strtolower( (string) $vc_t->name, 'UTF-8' ) ); ?></span>
 			</a>
 		<?php endforeach; ?>
@@ -339,10 +330,8 @@ $vc_eh_assinar = is_page( 'assinar' );
 		// Renderiza os demais temas direto na barra (visíveis no mobile; ocultos no desktop)
 		foreach ( $vc_resto as $vc_r_item ) :
 			$vc_r_item_href = '/tema/' . $vc_r_item->slug . '/';
-			$vc_r_item_icone = vc_icone( vc_icone_do_tema( $vc_r_item->slug ), 15 );
 		?>
 			<a class="topics-bar__item topics-bar__item--resto" href="<?php echo esc_url( $vc_r_item_href ); ?>">
-				<span class="topics-bar__icon"><?php echo $vc_r_item_icone; ?></span>
 				<span><?php echo esc_html( mb_strtolower( (string) $vc_r_item->name, 'UTF-8' ) ); ?></span>
 			</a>
 		<?php endforeach; ?>
@@ -358,11 +347,9 @@ $vc_eh_assinar = is_page( 'assinar' );
 				<div class="topics-dropdown-menu">
 					<?php foreach ( $vc_resto as $vc_r ) :
 						$vc_r_href = '/tema/' . $vc_r->slug . '/';
-						$vc_r_icone = vc_icone( vc_icone_do_tema( $vc_r->slug ), 14 );
 					?>
 						<a class="topics-dropdown-item" href="<?php echo esc_url( $vc_r_href ); ?>">
 							<span class="topics-dropdown-item__left">
-								<span class="topics-dropdown-item__icon"><?php echo $vc_r_icone; ?></span>
 								<span><?php echo esc_html( mb_strtolower( (string) $vc_r->name, 'UTF-8' ) ); ?></span>
 							</span>
 							<span class="topics-dropdown-item__count"><?php echo (int) $vc_r->count; ?></span>
@@ -373,10 +360,6 @@ $vc_eh_assinar = is_page( 'assinar' );
 		<?php endif; ?>
 	</div>
 </div>
-
-
-
-<div class="sidebar-backdrop" data-sidebar-close aria-hidden="true"></div>
 
 <div class="layout">
 	

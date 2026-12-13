@@ -34,8 +34,6 @@ while ( have_posts() ) :
 					<a class="u-url p-name" rel="author" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( get_the_author() ); ?></a>
 				</span>
 			</div>
-
-			<?php get_template_part( 'template-parts/article', 'share', array( 'posicao' => 'topo' ) ); ?>
 		</header>
 
 		<?php
@@ -50,8 +48,7 @@ while ( have_posts() ) :
 			<?php if ( $vc_temas ) : ?>
 				<div class="article__end-themes" aria-label="temas deste texto">
 					<?php foreach ( $vc_temas as $vc_tema ) : ?>
-						<a class="article__end-theme-link" href="<?php echo esc_url( '/tema/' . $vc_tema['slug'] . '/' ); ?>">
-							<span class="meta-icon" aria-hidden="true"><?php echo vc_icone( $vc_tema['icone'], 14 ); ?></span>
+						<a class="article__end-theme-link p-category" href="<?php echo esc_url( '/tema/' . $vc_tema['slug'] . '/' ); ?>">
 							<span>#<?php echo esc_html( mb_strtolower( (string) $vc_tema['nome'], 'UTF-8' ) ); ?></span>
 						</a>
 					<?php endforeach; ?>
@@ -110,20 +107,6 @@ while ( have_posts() ) :
 				</section>
 				<?php
 			endif;
-
-			/*
-			 * Compartilhar, convite discreto para newsletter e comentários.
-			 */
-			get_template_part( 'template-parts/article', 'share' );
-
-			get_template_part(
-				'template-parts/newsletter-box',
-				null,
-				array(
-					'origem'   => 'artigo',
-					'variante' => 'card',
-				)
-			);
 
 			if ( comments_open() || get_comments_number() ) :
 				comments_template();

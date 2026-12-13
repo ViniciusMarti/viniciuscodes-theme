@@ -56,10 +56,7 @@ if ( $vc_termo instanceof WP_Term ) {
 <header class="term-header">
 	<h1 class="term-header__name">
 		<?php if ( $vc_termo instanceof WP_Term ) : ?>
-			<span class="term-header__icon" aria-hidden="true">
-				<?php echo vc_icone( vc_icone_do_tema( $vc_termo->slug ), 22 ); ?>
-			</span>
-			<?php echo esc_html( $vc_termo->name ); ?>
+			<?php echo esc_html( mb_strtolower( (string) $vc_termo->name, 'UTF-8' ) ); ?>
 		<?php else : ?>
 			<?php echo esc_html( wp_strip_all_tags( get_the_archive_title() ) ); ?>
 		<?php endif; ?>
@@ -75,15 +72,6 @@ get_template_part(
 	array(
 		'mostrar_temas'  => ! is_category(),
 		'mostrar_resumo' => true,
-	)
-);
-
-get_template_part(
-	'template-parts/newsletter-box',
-	null,
-	array(
-		'origem'   => 'arquivo',
-		'variante' => 'compact',
 	)
 );
 

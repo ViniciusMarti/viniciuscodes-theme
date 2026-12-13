@@ -22,7 +22,7 @@ $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
 <?php
 if ( have_posts() ) :
 	?>
-	<div class="substack-feed substack-feed--imagens">
+	<div class="substack-feed substack-feed--imagens h-feed">
 		<?php
 		$indice = 0;
 		while ( have_posts() ) :
@@ -30,26 +30,23 @@ if ( have_posts() ) :
 
 			$vc_id    = (int) get_the_ID();
 			$vc_temas = vc_temas_do_post( $vc_id );
-			$vc_tempo = max( 1, round( str_word_count( wp_strip_all_tags( get_the_content() ) ) / 200 ) );
 			$vc_data  = mb_strtoupper( get_the_date( 'M j, Y', $vc_id ), 'UTF-8' );
 			$vc_pri   = ( 0 === $indice && 1 === $vc_pagina );
 			$vc_html  = vc_imagem_do_texto( $vc_id, $vc_pri ? 'large' : 'medium', 0 === $indice ? 'eager' : 'lazy' );
 			$vc_img   = '' !== $vc_html;
 			$vc_dest  = ( $vc_pri && $vc_img );
 			?>
-			<article id="post-<?php echo (int) $vc_id; ?>" class="substack-feed__item<?php echo $vc_img ? ' substack-feed__item--com-imagem' : ''; ?><?php echo $vc_dest ? ' substack-feed__item--destaque' : ''; ?>">
+			<article id="post-<?php echo (int) $vc_id; ?>" class="h-entry substack-feed__item<?php echo $vc_img ? ' substack-feed__item--com-imagem' : ''; ?><?php echo $vc_dest ? ' substack-feed__item--destaque' : ''; ?>">
 				<div class="substack-feed__texto">
 					<div class="substack-feed__meta">
-						<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C, $vc_id ) ); ?>"><?php echo esc_html( $vc_data ); ?></time>
+						<time class="dt-published" datetime="<?php echo esc_attr( get_the_date( DATE_W3C, $vc_id ) ); ?>"><?php echo esc_html( $vc_data ); ?></time>
 						<?php if ( ! empty( $vc_temas ) ) : ?>
 							<span>&bull;</span>
-							<a href="<?php echo esc_url( '/tema/' . $vc_temas[0]['slug'] . '/' ); ?>" class="substack-feed__tag"><?php echo esc_html( mb_strtolower( $vc_temas[0]['nome'], 'UTF-8' ) ); ?></a>
+							<a href="<?php echo esc_url( '/tema/' . $vc_temas[0]['slug'] . '/' ); ?>" class="substack-feed__tag p-category"><?php echo esc_html( mb_strtolower( $vc_temas[0]['nome'], 'UTF-8' ) ); ?></a>
 						<?php endif; ?>
 					</div>
 
-					<h2 class="substack-feed__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-
-					<div class="substack-feed__footer"><span><?php echo (int) $vc_tempo; ?> min de leitura</span></div>
+					<h2 class="substack-feed__title"><a class="u-url p-name" href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
 				</div>
 
 				<?php if ( $vc_img ) : ?>
@@ -59,17 +56,6 @@ if ( have_posts() ) :
 				<?php endif; ?>
 			</article>
 			<?php
-			if ( 3 === $indice && 1 === $vc_pagina ) :
-				get_template_part(
-					'template-parts/newsletter-box',
-					null,
-					array(
-						'origem'   => 'home',
-						'variante' => 'card',
-					)
-				);
-			endif;
-
 			++$indice;
 		endwhile;
 		?>

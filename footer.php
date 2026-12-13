@@ -13,21 +13,6 @@
 </div><!-- .layout -->
 
 <footer class="colophon">
-	<?php if ( ! is_page( 'assinar' ) ) : ?>
-		<div class="colophon__newsletter">
-			<?php
-			get_template_part(
-				'template-parts/newsletter-box',
-				null,
-				array(
-					'origem'   => 'rodape',
-					'variante' => 'footer',
-				)
-			);
-			?>
-		</div>
-	<?php endif; ?>
-
 	<div class="colophon__inner colophon__inner--4col">
 		<nav class="colophon__col" aria-label="Páginas do blog">
 			<h2 class="colophon__heading">explorar</h2>
