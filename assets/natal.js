@@ -16,6 +16,18 @@
   var ctx = canvas ? canvas.getContext('2d') : null;
   var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* Alterna os padrões do varal de pisca-pisca a cada 5,6s (como um controlador real) */
+  var varal = document.querySelector('.varal.varal--topo');
+  if (varal && !prefersReduced) {
+    var padroes = ['pares', 'onda', 'trios', 'blocos'];
+    var idxPadrao = 0;
+    varal.setAttribute('data-padrao', padroes[0]);
+    window.setInterval(function () {
+      idxPadrao = (idxPadrao + 1) % padroes.length;
+      varal.setAttribute('data-padrao', padroes[idxPadrao]);
+    }, 5600);
+  }
+
   function isRainPaused() {
     return body.classList.contains('vc-natal-snow-paused');
   }

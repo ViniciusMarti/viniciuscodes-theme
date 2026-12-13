@@ -122,29 +122,75 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
   margin-top: 5px;
 }
 
-/* Paleta das lâmpadas harmonizada com Web Raiz (piscando em 2 blocos alternados de 2 lâmpadas) */
+/* Paleta das lâmpadas harmonizada com Web Raiz */
 .varal.varal--topo span:nth-child(4n + 1) {
   background-color: #d99b26;
   --bulb-glow: rgba(242, 198, 109, 0.72);
-  animation-delay: 0s;
 }
 
 .varal.varal--topo span:nth-child(4n + 2) {
   background-color: #c44536;
   --bulb-glow: rgba(224, 108, 96, 0.7);
-  animation-delay: 0s;
 }
 
 .varal.varal--topo span:nth-child(4n + 3) {
   background-color: #2563eb;
   --bulb-glow: rgba(122, 162, 247, 0.72);
-  animation-delay: -1.4s;
 }
 
 .varal.varal--topo span:nth-child(4n + 4) {
   background-color: #2e7d52;
   --bulb-glow: rgba(110, 196, 148, 0.68);
+}
+
+/* Padrão 1 (padrão inicial): ímpares e pares alternando */
+.varal.varal--topo span:nth-child(odd) {
+  animation-delay: 0s;
+}
+
+.varal.varal--topo span:nth-child(even) {
   animation-delay: -1.4s;
+}
+
+/* Padrão 2: blocos de 2 lâmpadas */
+.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 1),
+.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 2) {
+  animation-delay: 0s;
+}
+
+.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 3),
+.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 4) {
+  animation-delay: -1.4s;
+}
+
+/* Padrão 3: onda sequencial correndo pelo varal */
+.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 1) {
+  animation-delay: 0s;
+}
+
+.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 2) {
+  animation-delay: -0.7s;
+}
+
+.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 3) {
+  animation-delay: -1.4s;
+}
+
+.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 4) {
+  animation-delay: -2.1s;
+}
+
+/* Padrão 4: grupos alternados de 3 em 3 (mistura cores diferentes juntas) */
+.varal.varal--topo[data-padrao="trios"] span:nth-child(3n + 1) {
+  animation-delay: 0s;
+}
+
+.varal.varal--topo[data-padrao="trios"] span:nth-child(3n + 2) {
+  animation-delay: -0.95s;
+}
+
+.varal.varal--topo[data-padrao="trios"] span:nth-child(3n + 3) {
+  animation-delay: -1.9s;
 }
 
 /* Brilho mais quente das lâmpadas no Modo Escuro */
