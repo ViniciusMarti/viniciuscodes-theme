@@ -143,7 +143,7 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
   --bulb-glow: rgba(110, 196, 148, 0.68);
 }
 
-/* Padrão 1 (padrão inicial): ímpares e pares alternando */
+/* Padrão alternado 1 a 1 (sim, não, sim, não): ímpares e pares se alternam */
 .varal.varal--topo span:nth-child(odd) {
   animation-delay: 0s;
 }
@@ -152,45 +152,11 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
   animation-delay: -1.4s;
 }
 
-/* Padrão 2: blocos de 2 lâmpadas */
-.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 1),
-.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 2) {
-  animation-delay: 0s;
-}
-
-.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 3),
-.varal.varal--topo[data-padrao="blocos"] span:nth-child(4n + 4) {
-  animation-delay: -1.4s;
-}
-
-/* Padrão 3: onda sequencial correndo pelo varal */
-.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 1) {
-  animation-delay: 0s;
-}
-
-.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 2) {
-  animation-delay: -0.7s;
-}
-
-.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 3) {
-  animation-delay: -1.4s;
-}
-
-.varal.varal--topo[data-padrao="onda"] span:nth-child(4n + 4) {
-  animation-delay: -2.1s;
-}
-
-/* Padrão 4: grupos alternados de 3 em 3 (mistura cores diferentes juntas) */
-.varal.varal--topo[data-padrao="trios"] span:nth-child(3n + 1) {
-  animation-delay: 0s;
-}
-
-.varal.varal--topo[data-padrao="trios"] span:nth-child(3n + 2) {
-  animation-delay: -0.95s;
-}
-
-.varal.varal--topo[data-padrao="trios"] span:nth-child(3n + 3) {
-  animation-delay: -1.9s;
+@media (prefers-reduced-motion: reduce) {
+  .varal.varal--topo span {
+    animation: none;
+    opacity: 0.9;
+  }
 }
 
 /* Brilho mais quente das lâmpadas no Modo Escuro */
