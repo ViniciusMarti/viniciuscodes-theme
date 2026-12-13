@@ -278,14 +278,13 @@ $vc_eh_assinar = is_page( 'assinar' );
 <div class="mobile-nav-backdrop" data-menu-backdrop aria-hidden="true"></div>
 
 <div class="topics-bar">
-	<div class="topics-bar__inner">
+	<div class="topics-bar__inner" data-topics-bar>
 		<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
 			<a class="topics-bar__item topics-bar__item--blogmas<?php echo is_page( 'blogmas' ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>"<?php echo is_page( 'blogmas' ) ? ' aria-current="page"' : ''; ?>>
 				<span>blogmas</span>
 			</a>
 		<?php endif; ?>
 		<?php
-		// 1. Busca todas as categorias com posts calculados em tempo real
 		$vc_todos_temas = get_categories( array(
 			'taxonomy'   => 'category',
 			'orderby'    => 'count',
@@ -293,51 +292,22 @@ $vc_eh_assinar = is_page( 'assinar' );
 			'hide_empty' => true,
 		) );
 
-		// 2. Separa os Top 5 e o Restante
-		$vc_top_5 = array_slice( $vc_todos_temas, 0, 5 );
-		$vc_resto = array_slice( $vc_todos_temas, 5 );
-
-		// Renderiza os Top 5 (sempre visíveis no desktop e mobile)
-		foreach ( $vc_top_5 as $vc_t ) :
+		foreach ( $vc_todos_temas as $vc_t ) :
 			$vc_href = '/tema/' . $vc_t->slug . '/';
+			$vc_nome = mb_strtolower( (string) $vc_t->name, 'UTF-8' );
 		?>
-			<a class="topics-bar__item" href="<?php echo esc_url( $vc_href ); ?>">
-				<span><?php echo esc_html( mb_strtolower( (string) $vc_t->name, 'UTF-8' ) ); ?></span>
+			<a class="topics-bar__item" data-topic-item data-topic-count="<?php echo (int) $vc_t->count; ?>" href="<?php echo esc_url( $vc_href ); ?>">
+				<span><?php echo esc_html( $vc_nome ); ?></span>
 			</a>
 		<?php endforeach; ?>
 
-		<?php
-		// Renderiza os demais temas direto na barra (visíveis no mobile; ocultos no desktop)
-		foreach ( $vc_resto as $vc_r_item ) :
-			$vc_r_item_href = '/tema/' . $vc_r_item->slug . '/';
-		?>
-			<a class="topics-bar__item topics-bar__item--resto" href="<?php echo esc_url( $vc_r_item_href ); ?>">
-				<span><?php echo esc_html( mb_strtolower( (string) $vc_r_item->name, 'UTF-8' ) ); ?></span>
-			</a>
-		<?php endforeach; ?>
-
-		<?php if ( ! empty( $vc_resto ) ) : ?>
-			<!-- Dropdown exclusivo para Desktop -->
-			<details class="topics-dropdown-details">
-				<summary class="topics-dropdown-summary">
-					<span>mais</span>
-					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="topics-arrow"><path d="m6 9 6 6 6-6"/></svg>
-				</summary>
-
-				<div class="topics-dropdown-menu">
-					<?php foreach ( $vc_resto as $vc_r ) :
-						$vc_r_href = '/tema/' . $vc_r->slug . '/';
-					?>
-						<a class="topics-dropdown-item" href="<?php echo esc_url( $vc_r_href ); ?>">
-							<span class="topics-dropdown-item__left">
-								<span><?php echo esc_html( mb_strtolower( (string) $vc_r->name, 'UTF-8' ) ); ?></span>
-							</span>
-							<span class="topics-dropdown-item__count"><?php echo (int) $vc_r->count; ?></span>
-						</a>
-					<?php endforeach; ?>
-				</div>
-			</details>
-		<?php endif; ?>
+		<details class="topics-dropdown-details" data-topics-more hidden>
+			<summary class="topics-dropdown-summary">
+				<span>mais</span>
+				<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="topics-arrow"><path d="m6 9 6 6 6-6"/></svg>
+			</summary>
+			<div class="topics-dropdown-menu" data-topics-more-menu></div>
+		</details>
 	</div>
 </div>
 <?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>

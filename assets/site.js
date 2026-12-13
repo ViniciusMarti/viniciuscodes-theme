@@ -131,6 +131,120 @@
 		});
 	});
 
+	/* ---------------------------- barra de temas Priority+ (mais so sem espaco) */
+	var topicsBar = document.querySelector('[data-topics-bar]');
+	if (topicsBar) {
+		var topicItems = Array.prototype.slice.call(topicsBar.querySelectorAll('[data-topic-item]'));
+		var moreDetails = topicsBar.querySelector('[data-topics-more]');
+		var moreMenu = topicsBar.querySelector('[data-topics-more-menu]');
+
+		var ajustarBarraDeTemas = function () {
+			if (!moreDetails || !moreMenu || !topicItems.length) {
+				return;
+			}
+
+			// No mobile (<= 680px), a barra usa scroll horizontal com todos os temas visiveis.
+			if (window.innerWidth <= 680) {
+				topicItems.forEach(function (el) {
+					el.hidden = false;
+				});
+				moreDetails.hidden = true;
+				moreDetails.removeAttribute('open');
+				return;
+			}
+
+			// 1. Revela todos os itens para medir larguras reais.
+			moreDetails.removeAttribute('open');
+			moreDetails.hidden = true;
+			topicItems.forEach(function (el) {
+				el.hidden = false;
+			});
+
+			var cs = window.getComputedStyle(topicsBar);
+			var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+			var gap = parseFloat(cs.columnGap || cs.gap) || 16;
+			var disponivel = topicsBar.clientWidth - padX;
+
+			var blogmasEl = topicsBar.querySelector('.topics-bar__item--blogmas');
+			if (blogmasEl && blogmasEl.offsetWidth > 0) {
+				disponivel -= (blogmasEl.offsetWidth + gap);
+			}
+
+			var larguras = topicItems.map(function (el) {
+				return el.offsetWidth;
+			});
+
+			var totalSemMais = larguras.reduce(function (acc, w, idx) {
+				return acc + w + (idx > 0 ? gap : 0);
+			}, 0);
+
+			// Se todos cabem na linha, nao exibe o botao "mais".
+			if (totalSemMais <= disponivel) {
+				moreMenu.innerHTML = '';
+				moreDetails.hidden = true;
+				return;
+			}
+
+			// Mede a largura do botao "mais" para reservar espaco exato.
+			moreDetails.hidden = false;
+			var larguraMais = moreDetails.offsetWidth || 72;
+			var limite = disponivel - larguraMais - gap;
+
+			var usado = 0;
+			var ocultos = [];
+
+			topicItems.forEach(function (el, idx) {
+				var w = larguras[idx];
+				var custo = (usado > 0 ? gap : 0) + w;
+				if (usado + custo <= limite) {
+					usado += custo;
+					el.hidden = false;
+				} else {
+					el.hidden = true;
+					ocultos.push(el);
+				}
+			});
+
+			if (!ocultos.length) {
+				moreDetails.hidden = true;
+				moreMenu.innerHTML = '';
+				return;
+			}
+
+			moreMenu.innerHTML = '';
+			ocultos.forEach(function (el) {
+				var a = document.createElement('a');
+				a.className = 'topics-dropdown-item';
+				a.href = el.getAttribute('href') || '#';
+
+				var left = document.createElement('span');
+				left.className = 'topics-dropdown-item__left';
+				left.textContent = el.textContent.trim();
+
+				var count = document.createElement('span');
+				count.className = 'topics-dropdown-item__count';
+				count.textContent = el.getAttribute('data-topic-count') || '';
+
+				a.appendChild(left);
+				a.appendChild(count);
+				moreMenu.appendChild(a);
+			});
+
+			moreDetails.hidden = false;
+		};
+
+		ajustarBarraDeTemas();
+		if (document.fonts && document.fonts.ready) {
+			document.fonts.ready.then(ajustarBarraDeTemas);
+		}
+
+		var resizeTimer = 0;
+		window.addEventListener('resize', function () {
+			window.clearTimeout(resizeTimer);
+			resizeTimer = window.setTimeout(ajustarBarraDeTemas, 80);
+		});
+	}
+
 	/* ------------------------------------------- filtros da estante (/leituras/) */
 	var raizLeituras = document.querySelector('[data-readings-root]');
 
