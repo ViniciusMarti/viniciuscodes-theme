@@ -134,8 +134,8 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 	<link rel="icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon-192.png' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon-192.png' ) ); ?>" type="image/png" sizes="192x192" />
 	<link rel="icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon.svg' ) ); ?>" type="image/svg+xml" />
 	<link rel="apple-touch-icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/apple-touch-icon.png' ) . '?v=' . vc_asset_ver( 'assets/icons/apple-touch-icon.png' ) ); ?>" sizes="180x180" />
-	<meta name="theme-color" content="#f8f6f0" media="(prefers-color-scheme: light)" />
-	<meta name="theme-color" content="#141715" media="(prefers-color-scheme: dark)" />
+	<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
+	<meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)" />
 
 	<?php
 	/*

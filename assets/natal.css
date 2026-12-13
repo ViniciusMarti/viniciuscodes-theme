@@ -1,28 +1,16 @@
 /* ==========================================================================
    MODO SAZONAL DE NATAL — VINICIUS CODES
    Folha 100% isolada e reversível via constante VC_MODO_NATAL em functions.php.
-   Nenhuma regra do substack-stage2.css foi alterada.
+   Preserva integralmente a paleta Web Raiz de theme.css.
    ========================================================================== */
 
-html[data-theme="light"] body.vc-natal {
-  --color-bg: #fbf9f4;
-  --color-surface: #f4f0e6;
-  --color-card-bg: #fbf9f4;
-  --color-border: #e8e2d5;
-  --color-accent: #3d7a59;
-  --color-accent-text: #2e6045;
-  --natal-gold: #c29342;
+body.vc-natal {
+  --natal-gold: #b8862d;
   --natal-red: #b23a3a;
   --natal-bulb-glow: rgba(240, 196, 108, 0.55);
 }
 
 html[data-theme="dark"] body.vc-natal {
-  --color-bg: #111613;
-  --color-surface: #19201c;
-  --color-card-bg: #19201c;
-  --color-border: #253029;
-  --color-accent: #7ec29d;
-  --color-accent-text: #7ec29d;
   --natal-gold: #e3c178;
   --natal-red: #cf5b5b;
   --natal-bulb-glow: rgba(245, 208, 128, 0.78);
