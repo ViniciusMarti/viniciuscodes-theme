@@ -108,6 +108,8 @@ while ( have_posts() ) :
 				<?php
 			endif;
 
+			get_template_part( 'template-parts/article', 'share' );
+
 			if ( comments_open() || get_comments_number() ) :
 				comments_template();
 			endif;

@@ -338,6 +338,48 @@
 		}
 	}
 
+	/* ------------------------------------------------- barra de compartilhar */
+	document.querySelectorAll('.compartilhe').forEach(function (sec) {
+		var btnCopiar = sec.querySelector('.compartilhe__copiar');
+		if (btnCopiar) {
+			var rotulo = btnCopiar.querySelector('.compartilhe__rotulo');
+			var timerCopia = 0;
+
+			btnCopiar.addEventListener('click', function () {
+				var url = btnCopiar.getAttribute('data-url') || window.location.href;
+				var confirmar = function () {
+					btnCopiar.classList.add('is-copied');
+					if (rotulo) {
+						rotulo.textContent = 'copiado!';
+					}
+					window.clearTimeout(timerCopia);
+					timerCopia = window.setTimeout(function () {
+						btnCopiar.classList.remove('is-copied');
+						if (rotulo) {
+							rotulo.textContent = 'copiar link';
+						}
+					}, 2500);
+				};
+
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(url).then(confirmar).catch(function () {});
+				}
+			});
+		}
+
+		var itemNativo = sec.querySelector('.compartilhe__nativo-item');
+		var btnNativo = sec.querySelector('.compartilhe__nativo');
+		if (itemNativo && btnNativo && typeof navigator.share === 'function') {
+			itemNativo.hidden = false;
+			btnNativo.addEventListener('click', function () {
+				navigator.share({
+					title: btnNativo.getAttribute('data-titulo') || document.title,
+					url: btnNativo.getAttribute('data-url') || window.location.href
+				}).catch(function () {});
+			});
+		}
+	});
+
 	/* --------------------------------------------------------- eventos GA4 */
 	document.addEventListener('click', function (ev) {
 		if (typeof window.gtag !== 'function') {

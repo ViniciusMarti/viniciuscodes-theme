@@ -3372,3 +3372,110 @@ a:focus:not(:focus-visible) {
 }
 
 
+
+/* ==========================================================================
+   BARRA DE COMPARTILHAMENTO (.compartilhe) — WEB RAIZ (DESKTOP E MOBILE ENXUTO)
+   ========================================================================== */
+.compartilhe {
+  margin: 2rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.compartilhe__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.85rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+
+.compartilhe__icone {
+  width: 17px;
+  height: 17px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.compartilhe__icone--coracao {
+  width: 15px;
+  height: 15px;
+  color: var(--color-accent);
+}
+
+.compartilhe__lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compartilhe__nativo-item[hidden] {
+  display: none;
+}
+
+.compartilhe__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 0.7rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.compartilhe__botao:hover,
+.compartilhe__botao:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background-color: var(--color-bg);
+}
+
+.compartilhe__icone--check {
+  display: none;
+}
+
+.compartilhe__copiar.is-copied {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.compartilhe__copiar.is-copied .compartilhe__icone--link {
+  display: none;
+}
+
+.compartilhe__copiar.is-copied .compartilhe__icone--check {
+  display: block;
+}
+
+/* Versão enxuta no Mobile (<= 680px): compartilhar nativo, WhatsApp e copiar link */
+@media (max-width: 680px) {
+  .compartilhe__item--desktop {
+    display: none;
+  }
+
+  .compartilhe__lista {
+    gap: 0.5rem;
+  }
+
+  .compartilhe__botao {
+    min-height: 42px;
+    padding: 0 0.85rem;
+  }
+}
