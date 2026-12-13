@@ -3371,30 +3371,4 @@ a:focus:not(:focus-visible) {
   }
 }
 
-/* Nota editorial discreta do Blogmas no topo da Home */
-.blogmas-home-note {
-  margin: 0 0 1.5rem;
-  padding: 0.65rem 0.9rem;
-  border-left: 2px solid var(--color-accent);
-  background-color: var(--color-surface);
-  color: var(--color-meta);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
 
-.blogmas-home-note strong {
-  color: var(--color-text);
-  font-weight: 700;
-}
-
-.blogmas-home-note a {
-  color: var(--color-accent-text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
-}
-
-.blogmas-home-note a:hover {
-  color: var(--color-accent);
-}

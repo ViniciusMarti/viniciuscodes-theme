@@ -10,11 +10,6 @@ get_header();
 $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
 ?>
 <h1 class="sr-only">Vinicius Codes (@viniciuscodes): blog pessoal sobre tecnologia, dados e vida em Curitiba</h1>
-<?php if ( 1 === $vc_pagina && defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
-	<p class="blogmas-home-note">
-		<strong>blogmas 2026:</strong> 25 dias de textos até o Natal. <a href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>">ver todos os dias &rarr;</a>
-	</p>
-<?php endif; ?>
 <?php
 if ( have_posts() ) :
 	?>
