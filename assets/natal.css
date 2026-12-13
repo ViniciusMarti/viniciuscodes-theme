@@ -91,7 +91,7 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-canvas {
 /* Nota discreta de boas festas no rodapé */
 .natal-colophon-note {
   margin: 0.55rem 0 0;
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
   color: var(--natal-gold, var(--color-accent-text));
 }
 
