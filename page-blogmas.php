@@ -66,7 +66,7 @@ $vc_dias_concluidos = count( $vc_posts_dia );
 	<header class="article__header">
 		<h1 class="article__title">blogmas <?php echo esc_html( (string) $vc_ano_blogmas ); ?></h1>
 		<p class="blogmas-intro">
-			25 dias de textos até o Natal (<?php echo (int) $vc_dias_concluidos; ?> de <?php echo (int) $vc_meta_dias; ?> publicados).
+			o blogmas (mistura de blog com christmas, inspirado no vlogmas do youtube) é uma tradição em que a gente publica um texto por dia de 1º a 25 de dezembro, como um calendário do advento em forma de escrita. por aqui eu misturo histórias de fim de ano, cotidiano e assuntos soltos do blog para manter o ritmo leve até o Natal (<?php echo (int) $vc_dias_concluidos; ?> de <?php echo (int) $vc_meta_dias; ?> publicados).
 		</p>
 	</header>
 

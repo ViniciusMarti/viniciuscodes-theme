@@ -7,8 +7,9 @@
 }
 
 .blogmas-intro {
-  margin: 0.55rem 0 0;
+  margin: 0.75rem 0 0;
   font-size: var(--text-sm);
+  line-height: 1.65;
   color: var(--color-meta);
 }
 
