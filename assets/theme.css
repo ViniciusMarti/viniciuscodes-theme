@@ -1323,6 +1323,20 @@ ol.children {
   cursor: pointer;
 }
 
+.post-comments__google {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.post-comments__google-status {
+  font-family: 'Atkinson Hyperlegible Next', -apple-system, sans-serif;
+  font-size: var(--text-sm);
+  color: var(--color-meta);
+}
+
 .post-comments__hint {
   font-weight: 400;
   font-size: var(--text-xs);
@@ -1736,6 +1750,24 @@ a:focus:not(:focus-visible) {
 .prose .gallery .gallery-caption {
   margin-top: 0.5rem;
   padding: 0 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .prose .wp-block-gallery,
+  .prose .wp-block-gallery.columns-2,
+  .prose .wp-block-gallery.columns-3,
+  .prose .wp-block-gallery.columns-4,
+  .prose .wp-block-gallery.columns-5,
+  .prose .wp-block-gallery.columns-6,
+  .prose .gallery,
+  .prose .gallery.gallery-columns-2,
+  .prose .gallery.gallery-columns-3,
+  .prose .gallery.gallery-columns-4,
+  .prose .gallery.gallery-columns-5,
+  .prose .gallery.gallery-columns-6 {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
 }
 
 /* Inline styles on these blocks set explicit pixel widths; without a cap
