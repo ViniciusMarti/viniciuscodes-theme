@@ -260,7 +260,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="masthead__cta-mobile<?php echo $vc_eh_assinar ? ' is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS">rss</a>
 
 			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
-				<button class="natal-snow-toggle" type="button" data-natal-snow-toggle aria-pressed="true" title="Pausar neve" aria-label="Pausar neve"><?php echo vc_icone( 'snowflake', 17 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+				<button class="natal-snow-toggle" type="button" data-natal-snow-toggle aria-pressed="true" title="Pausar chuva" aria-label="Pausar chuva"><?php echo vc_icone( 'cloud-rain', 17 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			<?php endif; ?>
 
 			<button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="tema escuro">

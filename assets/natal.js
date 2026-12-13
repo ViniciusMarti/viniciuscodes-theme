@@ -1,6 +1,7 @@
 /**
- * Modo sazonal de Natal — animações leves (luzinhas no header + neve em Canvas).
- * Carregado exclusivamente quando VC_MODO_NATAL está ativo em functions.php.
+ * Modo sazonal de dezembro em Curitiba:
+ * Chuva fina de verão de fim de tarde nas laterais da tela (traços muito leves,
+ * quase transparentes, respeitando prefers-reduced-motion e sem atrapalhar a leitura).
  */
 (function () {
   var body = document.body;
@@ -9,141 +10,142 @@
   }
 
   var html = document.documentElement;
-  var storageKey = 'vc-natal-snow-paused';
-  var snowToggle = document.querySelector('[data-natal-snow-toggle]');
+  var storageKey = 'vc-natal-rain-paused';
+  var rainToggle = document.querySelector('[data-natal-snow-toggle]');
   var canvas = document.getElementById('natal-snow-canvas');
   var ctx = canvas ? canvas.getContext('2d') : null;
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function isSnowPaused() {
+  function isRainPaused() {
     return body.classList.contains('vc-natal-snow-paused');
   }
 
-  function syncSnowToggle() {
-    if (!snowToggle) {
+  function syncRainToggle() {
+    if (!rainToggle) {
       return;
     }
-    var paused = isSnowPaused();
-    snowToggle.setAttribute('aria-pressed', String(!paused));
-    snowToggle.setAttribute('title', paused ? 'Ativar neve' : 'Pausar neve');
-    snowToggle.setAttribute('aria-label', paused ? 'Ativar neve' : 'Pausar neve');
+    var paused = isRainPaused();
+    rainToggle.setAttribute('aria-pressed', String(!paused));
+    rainToggle.setAttribute('title', paused ? 'Ativar chuva' : 'Pausar chuva');
+    rainToggle.setAttribute('aria-label', paused ? 'Ativar chuva' : 'Pausar chuva');
   }
 
-  try {
-    if (localStorage.getItem(storageKey) === '1') {
-      body.classList.add('vc-natal-snow-paused');
-    }
-  } catch (e) {
-    /* armazenamento indisponível: segue com neve ativa */
+  if (prefersReduced) {
+    body.classList.add('vc-natal-snow-paused');
+  } else {
+    try {
+      if (localStorage.getItem(storageKey) === '1') {
+        body.classList.add('vc-natal-snow-paused');
+      }
+    } catch (e) {}
   }
 
-  if (snowToggle) {
-    snowToggle.addEventListener('click', function () {
+  if (rainToggle) {
+    rainToggle.addEventListener('click', function () {
       body.classList.toggle('vc-natal-snow-paused');
       try {
-        localStorage.setItem(storageKey, isSnowPaused() ? '1' : '0');
-      } catch (e) {
-        /* ignora erro de armazenamento */
-      }
-      syncSnowToggle();
+        localStorage.setItem(storageKey, isRainPaused() ? '1' : '0');
+      } catch (e) {}
+      syncRainToggle();
     });
   }
 
-  syncSnowToggle();
+  syncRainToggle();
+
+  if (!canvas || !ctx) {
+    return;
+  }
 
   var width = 0;
   var height = 0;
-  var flakes = [];
+  var drops = [];
 
   function resizeCanvas() {
-    if (!canvas) {
-      return;
-    }
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
   }
 
-  function pickFlakeX() {
-    /* No desktop, prioriza as margens laterais fora da coluna central de leitura (680px). */
-    var contentHalf = 360;
+  function pickDropX() {
+    /* No desktop, concentra a garoa fina nas margens laterais fora da coluna de leitura (700px). */
+    var contentHalf = 370;
     var sideSpace = (width - contentHalf * 2) / 2;
 
-    if (sideSpace > 48 && Math.random() < 0.88) {
+    if (sideSpace > 40) {
       return Math.random() < 0.5
         ? Math.random() * sideSpace
         : width - Math.random() * sideSpace;
     }
 
-    /* Em telas estreitas (mobile), prioriza as bordas esquerda/direita (22% cada lado). */
-    if (sideSpace <= 48 && Math.random() < 0.75) {
-      var edge = width * 0.22;
-      return Math.random() < 0.5
-        ? Math.random() * edge
-        : width - Math.random() * edge;
-    }
-
-    return Math.random() * width;
+    /* No mobile, fica apenas nas bordas extremas (14% de cada lado) para manter o texto 100% limpo. */
+    var edge = width * 0.14;
+    return Math.random() < 0.5
+      ? Math.random() * edge
+      : width - Math.random() * edge;
   }
 
-  function initFlakes() {
-    flakes = [];
+  function createDrop(randomY) {
     var isMobile = width < 768;
-    var count = isMobile ? 14 : 26;
+    return {
+      x: pickDropX(),
+      y: randomY ? Math.random() * height : -(12 + Math.random() * 40),
+      len: isMobile ? (9 + Math.random() * 7) : (11 + Math.random() * 10),
+      speedY: isMobile ? (3.2 + Math.random() * 1.8) : (3.8 + Math.random() * 2.2),
+      driftX: -(0.6 + Math.random() * 0.45),
+      alpha: isMobile ? (0.09 + Math.random() * 0.08) : (0.11 + Math.random() * 0.12)
+    };
+  }
+
+  function initDrops() {
+    drops = [];
+    var isMobile = width < 768;
+    var count = isMobile ? 14 : 34;
     for (var i = 0; i < count; i++) {
-      flakes.push({
-        x: pickFlakeX(),
-        y: Math.random() * height,
-        r: isMobile ? (1.0 + Math.random() * 1.4) : (1.2 + Math.random() * 1.8),
-        speedY: 0.25 + Math.random() * 0.48,
-        drift: 0.18 + Math.random() * 0.38,
-        phase: Math.random() * Math.PI * 2,
-        alpha: isMobile ? (0.18 + Math.random() * 0.22) : (0.28 + Math.random() * 0.34)
-      });
+      drops.push(createDrop(true));
     }
   }
 
   resizeCanvas();
-  initFlakes();
+  initDrops();
   window.addEventListener('resize', function () {
     resizeCanvas();
-    initFlakes();
+    initDrops();
   });
 
   function tick() {
-    if (ctx) {
-      ctx.clearRect(0, 0, width, height);
-      if (!isSnowPaused()) {
-        var isDark = html.dataset.theme === 'dark';
-        var rgb = isDark ? '235, 246, 242' : '110, 148, 172';
-        var leftSafe = Math.max(0, (width - 720) / 2);
-        var rightSafe = width - leftSafe;
+    ctx.clearRect(0, 0, width, height);
 
-        for (var i = 0; i < flakes.length; i++) {
-          var f = flakes[i];
-          f.y += f.speedY;
-          f.x += Math.sin(f.phase + f.y * 0.015) * f.drift;
+    if (!isRainPaused()) {
+      var isDark = html.dataset.theme === 'dark';
+      var rgb = isDark ? '148, 178, 224' : '90, 118, 156';
+      var leftSafe = Math.max(0, (width - 740) / 2);
+      var rightSafe = width - leftSafe;
 
-          if (f.y > height + 6) {
-            f.y = -6;
-            f.x = pickFlakeX();
-          }
-          if (f.x > width + 6) {
-            f.x = -6;
-          }
-          if (f.x < -6) {
-            f.x = width + 6;
-          }
+      ctx.lineWidth = 1;
+      ctx.lineCap = 'round';
 
-          /* Reduz drasticamente a opacidade se o floco passar sobre a área de leitura */
-          var overText = (leftSafe > 30)
-            ? (f.x > leftSafe && f.x < rightSafe)
-            : (f.x > width * 0.22 && f.x < width * 0.78);
-          var finalAlpha = overText ? f.alpha * 0.22 : f.alpha;
+      for (var i = 0; i < drops.length; i++) {
+        var d = drops[i];
+        d.y += d.speedY;
+        d.x += d.driftX;
 
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(' + rgb + ', ' + finalAlpha.toFixed(2) + ')';
-          ctx.fill();
+        if (d.y > height + d.len || d.x < -10) {
+          drops[i] = createDrop(false);
+          d = drops[i];
         }
+
+        var overText = (leftSafe > 36)
+          ? (d.x > leftSafe && d.x < rightSafe)
+          : (d.x > width * 0.16 && d.x < width * 0.84);
+
+        if (overText) {
+          continue;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x + d.driftX * 3.2, d.y + d.len);
+        ctx.strokeStyle = 'rgba(' + rgb + ', ' + d.alpha.toFixed(3) + ')';
+        ctx.stroke();
       }
     }
 
