@@ -62,7 +62,14 @@ if ( $vc_termo instanceof WP_Term ) {
 		<?php endif; ?>
 	</h1>
 
-	
+	<?php
+	$vc_termo_desc = ( $vc_termo instanceof WP_Term ) ? trim( (string) $vc_termo->description ) : '';
+	if ( '' !== $vc_termo_desc ) :
+		?>
+		<div class="term-header__desc">
+			<?php echo wp_kses_post( wpautop( $vc_termo_desc ) ); ?>
+		</div>
+	<?php endif; ?>
 </header>
 
 <?php
