@@ -55,24 +55,135 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
   opacity: 0.4;
 }
 
-/* Fio de luzinhas minimalistas pendurado na borda inferior da barra de temas */
-.natal-garland {
+/* Varal de luzinhas de ponta a ponta pendurado na borda inferior dos temas */
+.varal.varal--topo {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
   width: 100%;
-  height: 22px;
-  overflow: hidden;
-  pointer-events: none;
+  height: 26px;
+  padding: 0 12px;
   margin-top: -1px;
   margin-bottom: -14px;
   position: relative;
   z-index: 85;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.natal-garland__svg {
+.varal.varal--topo span {
+  position: relative;
   display: block;
-  width: 100%;
-  max-width: none;
-  height: 22px;
-  margin: 0;
+  width: 7px;
+  height: 11px;
+  margin-top: 6px;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  flex-shrink: 0;
+  animation: varal-piscar 3.6s ease-in-out infinite;
+}
+
+/* Soquete + fiozinho curto pendurado na linha */
+.varal.varal--topo span::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 4px;
+  background-color: var(--color-border-strong);
+  border-radius: 1px 1px 0 0;
+  box-shadow: 0 -2px 0 -1px var(--color-border-strong);
+}
+
+/* Pequena curva de fio conectando uma lâmpada à outra */
+.varal.varal--topo span::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 3px;
+  width: 72px;
+  height: 9px;
+  border-bottom: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  opacity: 0.75;
+}
+
+.varal.varal--topo span:last-child::after {
+  display: none;
+}
+
+/* Altura orgânica alternada */
+.varal.varal--topo span:nth-child(even) {
+  margin-top: 8px;
+}
+
+.varal.varal--topo span:nth-child(3n) {
+  margin-top: 5px;
+}
+
+/* Paleta das lâmpadas harmonizada com Web Raiz (Claro) */
+.varal.varal--topo span:nth-child(4n + 1) {
+  background-color: #d99b26;
+  animation-delay: 0s;
+}
+
+.varal.varal--topo span:nth-child(4n + 2) {
+  background-color: #c44536;
+  animation-delay: 0.9s;
+}
+
+.varal.varal--topo span:nth-child(4n + 3) {
+  background-color: #2563eb;
+  animation-delay: 1.8s;
+}
+
+.varal.varal--topo span:nth-child(4n + 4) {
+  background-color: #2e7d52;
+  animation-delay: 2.7s;
+}
+
+/* Brilho suave das lâmpadas no Modo Escuro */
+html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 1) {
+  background-color: #f2c66d;
+  box-shadow: 0 1px 8px 1px rgba(242, 198, 109, 0.55);
+}
+
+html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 2) {
+  background-color: #e06c60;
+  box-shadow: 0 1px 8px 1px rgba(224, 108, 96, 0.52);
+}
+
+html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 3) {
+  background-color: #7aa2f7;
+  box-shadow: 0 1px 8px 1px rgba(122, 162, 247, 0.55);
+}
+
+html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 4) {
+  background-color: #6ec494;
+  box-shadow: 0 1px 8px 1px rgba(110, 196, 148, 0.5);
+}
+
+@keyframes varal-piscar {
+  0%, 100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Mantém espaçamento confortável em telas menores */
+@media (max-width: 1024px) {
+  .varal.varal--topo span:nth-child(n + 19) {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .varal.varal--topo span:nth-child(n + 11) {
+    display: none;
+  }
 }
 
 /* Camada fixa de neve em Canvas (leve, sutil e abaixo do cabeçalho) */

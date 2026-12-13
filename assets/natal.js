@@ -13,7 +13,6 @@
   var snowToggle = document.querySelector('[data-natal-snow-toggle]');
   var canvas = document.getElementById('natal-snow-canvas');
   var ctx = canvas ? canvas.getContext('2d') : null;
-  var bulbs = Array.prototype.slice.call(document.querySelectorAll('.natal-garland .natal-bulb'));
 
   function isSnowPaused() {
     return body.classList.contains('vc-natal-snow-paused');
@@ -109,19 +108,7 @@
     initFlakes();
   });
 
-  function tick(now) {
-    var t = now * 0.001;
-
-    /* 1. Piscar leve e quente das luzinhas no header */
-    for (var b = 0; b < bulbs.length; b++) {
-      var wave = 0.5 + 0.5 * Math.sin(t * 1.9 + b * 1.15);
-      var opacity = 0.35 + wave * 0.65;
-      var glow = 1 + wave * 5;
-      bulbs[b].setAttribute('opacity', opacity.toFixed(2));
-      bulbs[b].style.filter = 'drop-shadow(0 0 ' + glow.toFixed(1) + 'px var(--natal-bulb-glow))';
-    }
-
-    /* 2. Neve suave no Canvas (atenuada sobre a coluna central de leitura) */
+  function tick() {
     if (ctx) {
       ctx.clearRect(0, 0, width, height);
       if (!isSnowPaused()) {
@@ -133,7 +120,7 @@
         for (var i = 0; i < flakes.length; i++) {
           var f = flakes[i];
           f.y += f.speedY;
-          f.x += Math.sin(t * 0.7 + f.phase) * f.drift;
+          f.x += Math.sin(f.phase + f.y * 0.015) * f.drift;
 
           if (f.y > height + 6) {
             f.y = -6;

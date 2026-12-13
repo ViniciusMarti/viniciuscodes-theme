@@ -311,43 +311,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 	</div>
 </div>
 <?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
-<div class="natal-garland" aria-hidden="true">
-	<svg class="natal-garland__svg" viewBox="0 0 2560 22" preserveAspectRatio="xMidYMin slice" fill="none">
-		<path d="M0 1 Q 80 15, 160 1 Q 240 15, 320 1 Q 400 15, 480 1 Q 560 15, 640 1 Q 720 15, 800 1 Q 880 15, 960 1 Q 1040 15, 1120 1 Q 1200 15, 1280 1 Q 1360 15, 1440 1 Q 1520 15, 1600 1 Q 1680 15, 1760 1 Q 1840 15, 1920 1 Q 2000 15, 2080 1 Q 2160 15, 2240 1 Q 2320 15, 2400 1 Q 2480 15, 2560 1" stroke="var(--color-border-strong)" stroke-width="1" fill="none" />
-		<circle class="natal-bulb" cx="45" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="115" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="205" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="275" cy="9" r="2.5" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="365" cy="9" r="2.6" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="435" cy="9" r="2.5" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="525" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="595" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="685" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="755" cy="9" r="2.5" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="845" cy="9" r="2.6" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="915" cy="9" r="2.5" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="1005" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="1075" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="1165" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="1235" cy="9" r="2.5" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="1325" cy="9" r="2.6" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="1395" cy="9" r="2.5" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="1485" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="1555" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="1645" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="1715" cy="9" r="2.5" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="1805" cy="9" r="2.6" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="1875" cy="9" r="2.5" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="1965" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="2035" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="2125" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="2195" cy="9" r="2.5" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="2285" cy="9" r="2.6" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="2355" cy="9" r="2.5" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="2445" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="2515" cy="9" r="2.5" fill="#d45d5d" />
-	</svg>
-</div>
+<div class="varal varal--topo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <?php endif; ?>
 
 <?php if ( is_front_page() || is_home() ) : ?>
