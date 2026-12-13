@@ -34,6 +34,8 @@ while ( have_posts() ) :
 					<a class="u-url p-name" rel="author" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( get_the_author() ); ?></a>
 				</span>
 			</div>
+
+			<?php get_template_part( 'template-parts/article', 'share', array( 'posicao' => 'topo' ) ); ?>
 		</header>
 
 		<?php
@@ -110,9 +112,18 @@ while ( have_posts() ) :
 			endif;
 
 			/*
-			 * Compartilhar e comentários.
+			 * Compartilhar, convite discreto para newsletter e comentários.
 			 */
 			get_template_part( 'template-parts/article', 'share' );
+
+			get_template_part(
+				'template-parts/newsletter-box',
+				null,
+				array(
+					'origem'   => 'artigo',
+					'variante' => 'card',
+				)
+			);
 
 			if ( comments_open() || get_comments_number() ) :
 				comments_template();

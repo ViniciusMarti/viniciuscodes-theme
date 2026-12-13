@@ -10,6 +10,15 @@ get_header();
 $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
 ?>
 <h1 class="sr-only">Vinicius Codes (@viniciuscodes): blog pessoal sobre tecnologia, dados e vida em Curitiba</h1>
+<?php if ( 1 === $vc_pagina ) : ?>
+	<a class="blogmas-home-banner" href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>">
+		<span class="blogmas-home-banner__icon" aria-hidden="true"><?php echo vc_icone( 'tree-pine', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+		<span class="blogmas-home-banner__text">
+			<strong>blogmas 2026:</strong> 25 dias de textos até o Natal. veja o calendário completo.
+		</span>
+		<span class="blogmas-home-banner__cta" aria-hidden="true">ver calendário &rarr;</span>
+	</a>
+<?php endif; ?>
 <?php
 if ( have_posts() ) :
 	?>
@@ -50,6 +59,17 @@ if ( have_posts() ) :
 				<?php endif; ?>
 			</article>
 			<?php
+			if ( 3 === $indice && 1 === $vc_pagina ) :
+				get_template_part(
+					'template-parts/newsletter-box',
+					null,
+					array(
+						'origem'   => 'home',
+						'variante' => 'card',
+					)
+				);
+			endif;
+
 			++$indice;
 		endwhile;
 		?>

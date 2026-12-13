@@ -72,9 +72,27 @@
 
 
 	/* --------------------------------------------------------- compartilhar */
-	var blocoDeCompartilhar = document.querySelector('[data-post-share]');
+	var ytLiteBoxes = document.querySelectorAll('.vc-yt-lite[data-yt-id]');
+	ytLiteBoxes.forEach(function (box) {
+		box.addEventListener('click', function () {
+			var vid = box.getAttribute('data-yt-id');
+			if (!vid || box.querySelector('iframe')) {
+				return;
+			}
+			var iframe = document.createElement('iframe');
+			iframe.className = 'vc-yt-lite__iframe';
+			iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&rel=0';
+			iframe.title = box.getAttribute('data-yt-title') || 'Vídeo do YouTube';
+			iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+			iframe.allowFullscreen = true;
+			box.innerHTML = '';
+			box.appendChild(iframe);
+		});
+	});
 
-	if (blocoDeCompartilhar) {
+	var blocosDeCompartilhar = document.querySelectorAll('[data-post-share]');
+
+	blocosDeCompartilhar.forEach(function (blocoDeCompartilhar) {
 		var urlDoTexto = blocoDeCompartilhar.getAttribute('data-url') || window.location.href;
 		var tituloDoTexto = blocoDeCompartilhar.getAttribute('data-title') || document.title;
 		var areaDeStatus = blocoDeCompartilhar.querySelector('[data-share-status]');
@@ -121,7 +139,7 @@
 				);
 			});
 		}
-	}
+	});
 
 		/* ----------------------------------------------------------- curtidas / upvote */
 	var upvoteButtons = document.querySelectorAll('[data-upvote-id]');
@@ -151,10 +169,14 @@
 				return;
 			}
 
-			btn.classList.add('upvoted');
-			if (labelEl) {
-				labelEl.textContent = 'curtido';
-			}
+			var mesmosBotoes = document.querySelectorAll('[data-upvote-id="' + postId + '"]');
+			mesmosBotoes.forEach(function (b) {
+				b.classList.add('upvoted');
+				var lbl = b.querySelector('.upvote-label');
+				if (lbl) {
+					lbl.textContent = 'curtido';
+				}
+			});
 
 			try {
 				localStorage.setItem('vco-upvote-' + postId, '1');
@@ -171,10 +193,12 @@
 				})
 				.then(function (dados) {
 					if (dados && typeof dados.curtidas !== 'undefined') {
-						var countEl = btn.querySelector('.upvote-count');
-						if (countEl) {
-							countEl.textContent = dados.curtidas;
-						}
+						mesmosBotoes.forEach(function (b) {
+							var countEl = b.querySelector('.upvote-count');
+							if (countEl) {
+								countEl.textContent = dados.curtidas;
+							}
+						});
 					}
 				})
 				.catch(function () {});
@@ -522,5 +546,71 @@
 			// Ignora caso o navegador rejeite registro duplicado ou parcial.
 		}
 	}
+
+	/* --------------------------------------------------------- eventos GA4 */
+	var enviarEventoGA4 = function (nome, params) {
+		if (typeof window.gtag === 'function') {
+			window.gtag('event', nome, params || {});
+		}
+	};
+
+	document.addEventListener('click', function (ev) {
+		var alvo = ev.target && ev.target.closest ? ev.target.closest('a, button, [role="button"], [data-ga-event]') : null;
+		if (!alvo) {
+			return;
+		}
+
+		var pagina = window.location.pathname;
+		var texto = (alvo.getAttribute('data-ga-label') || alvo.getAttribute('aria-label') || alvo.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+
+		// 1. Evento explícito via data-ga-event
+		var eventoCustom = alvo.getAttribute('data-ga-event');
+		if (eventoCustom) {
+			enviarEventoGA4(eventoCustom, { botao: texto, pagina: pagina, destino: alvo.getAttribute('href') || '' });
+			return;
+		}
+
+		// 2. Alternador de tema
+		if (alvo.hasAttribute('data-theme-toggle')) {
+			enviarEventoGA4('clique_tema', { tema: raiz.dataset.theme || '', pagina: pagina });
+			return;
+		}
+
+		// 3. Compartilhamento
+		if (alvo.hasAttribute('data-share-native') || alvo.hasAttribute('data-share-copy')) {
+			enviarEventoGA4('clique_compartilhar', {
+				metodo: alvo.hasAttribute('data-share-native') ? 'nativo' : 'copiar_link',
+				pagina: pagina
+			});
+			return;
+		}
+
+		// 4. Links (afiliados, WhatsApp, redes sociais e externos)
+		if (alvo.tagName === 'A' && alvo.href) {
+			var href = alvo.href;
+			var host = '';
+			try {
+				host = new URL(href, window.location.origin).hostname.toLowerCase();
+			} catch (e) {}
+
+			if (host && host !== window.location.hostname.toLowerCase()) {
+				if (host.indexOf('amazon.') !== -1 || host === 'amzn.to') {
+					enviarEventoGA4('clique_afiliado_amazon', { texto: texto, destino: href, pagina: pagina });
+				} else if (host.indexOf('wa.me') !== -1 || host.indexOf('whatsapp.com') !== -1) {
+					enviarEventoGA4('clique_whatsapp', { texto: texto, destino: href, pagina: pagina });
+				} else if (/(github\.com|linkedin\.com|instagram\.com|bsky\.app|twitter\.com|x\.com|youtube\.com|youtu\.be|substack\.com)/.test(host)) {
+					enviarEventoGA4('clique_rede_social', { rede: host, texto: texto, destino: href, pagina: pagina });
+				} else {
+					enviarEventoGA4('clique_link_externo', { dominio: host, texto: texto, destino: href, pagina: pagina });
+				}
+				return;
+			}
+		}
+
+		// 5. Qualquer outro botão interativo do site
+		if (alvo.tagName === 'BUTTON' || alvo.getAttribute('role') === 'button') {
+			enviarEventoGA4('clique_botao', { botao: texto || alvo.id || 'sem_rotulo', pagina: pagina });
+		}
+	}, { passive: true });
 
 })();

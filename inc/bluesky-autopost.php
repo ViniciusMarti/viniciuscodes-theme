@@ -317,6 +317,9 @@ add_action(
 		if ( '' !== (string) get_post_meta( $post->ID, '_vc_bluesky_uri', true ) ) {
 			return;
 		}
+		if ( '1' === (string) get_post_meta( $post->ID, '_vc_youtube_retroativo', true ) ) {
+			return;
+		}
 
 		// Agenda para 30s depois para não travar o editor ao clicar em Publicar.
 		if ( ! wp_next_scheduled( 'vc_bluesky_publish_single_event', array( (int) $post->ID ) ) ) {

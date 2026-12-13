@@ -78,6 +78,15 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 	<link rel="alternate" type="application/rss+xml" title="@viniciuscodes" href="<?php echo esc_url( home_url( '/feed.xml' ) ); ?>" />
 	<link rel="pingback" href="<?php echo esc_url( home_url( '/xmlrpc.php' ) ); ?>" />
 
+	<?php /* Identidade IndieWeb (rel="me") para verificação de perfis e IndieAuth */ ?>
+	<link rel="me" href="https://github.com/ViniciusMarti" />
+	<link rel="me" href="https://bsky.app/profile/viniciuscodes.com.br" />
+	<link rel="me" href="https://www.linkedin.com/in/viniciuscodes/" />
+	<link rel="me" href="https://www.youtube.com/@viniciuscodes" />
+	<link rel="me" href="https://www.instagram.com/viniciuscodes" />
+	<link rel="me" href="mailto:contato@viniciuscodes.com.br" />
+	<link type="text/plain" rel="author" href="<?php echo esc_url( home_url( '/humans.txt' ) ); ?>" />
+
 	<?php
 	/*
 	 * Aqui havia um `rel="preload"` do `normal-latin.woff2`. Ele saiu junto com a
@@ -117,17 +126,15 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 
 	<?php
 	/*
-	 * O ícone da aba. O `?v=2` é o mesmo truque de cache do site original: o
-	 * arquivo mora no tema, sem hash no nome, então trocar o ícone não chegaria a
-	 * ninguém sem uma chave de cache nova.
-	 *
-	 * O `apple-touch-icon` NÃO é escrito aqui: ele vem do ícone do site do
-	 * WordPress (Configurações → Geral), que o núcleo imprime sozinho. Escrever
-	 * os dois gerava duas etiquetas iguais no `<head>`.
+	 * Ícones do site: PNGs em múltiplos de 48px (exigência do Google Search),
+	 * ICO na raiz, SVG complementar e apple-touch-icon em PNG 180x180.
 	 */
 	?>
-	<link rel="icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) ); ?>?v=4" type="image/svg+xml" />
-	<link rel="apple-touch-icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) ); ?>?v=4" />
+	<link rel="icon" href="<?php echo esc_url( home_url( '/favicon.ico' ) ); ?>" sizes="48x48" />
+	<link rel="icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon-48.png' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon-48.png' ) ); ?>" type="image/png" sizes="48x48" />
+	<link rel="icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon-192.png' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon-192.png' ) ); ?>" type="image/png" sizes="192x192" />
+	<link rel="icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon.svg' ) ); ?>" type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/apple-touch-icon.png' ) . '?v=' . vc_asset_ver( 'assets/icons/apple-touch-icon.png' ) ); ?>" sizes="180x180" />
 	<meta name="theme-color" content="#f8f6f0" media="(prefers-color-scheme: light)" />
 	<meta name="theme-color" content="#141715" media="(prefers-color-scheme: dark)" />
 

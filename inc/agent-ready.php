@@ -78,7 +78,7 @@ add_filter(
 
 add_filter(
 	'wp_sitemaps_taxonomies_entry',
-	static function ( array $entry, WP_Term $term ): array {
+	static function ( array $entry, $term ): array {
 		if ( empty( $entry['lastmod'] ) ) {
 			$latest = get_lastpostmodified( 'GMT' );
 			if ( $latest ) {

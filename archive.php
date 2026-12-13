@@ -78,6 +78,15 @@ get_template_part(
 	)
 );
 
+get_template_part(
+	'template-parts/newsletter-box',
+	null,
+	array(
+		'origem'   => 'arquivo',
+		'variante' => 'compact',
+	)
+);
+
 /*
  * A paginação oficial do arquivo. O arquivo usa a consulta principal, e o
  * WordPress já a pagina (dez por página), então aqui só o pager é desenhado —

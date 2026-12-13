@@ -33,11 +33,11 @@ if ( ! have_posts() ) {
 			$vc_slugs[] = $vc_tema['slug'];
 		}
 
-		$vc_words = str_word_count( wp_strip_all_tags( get_the_content() ) );
+		$vc_words = str_word_count( wp_strip_all_tags( strip_shortcodes( get_the_content() ) ) );
 		$vc_tempo = max( 1, round( $vc_words / 200 ) );
 
 		$vc_data_fmt = mb_strtoupper( get_the_date( 'M j, Y', $vc_id ), 'UTF-8' );
-		$vc_resumo = has_excerpt() ? get_the_excerpt() : wp_trim_words( wp_strip_all_tags( get_the_content() ), 34, '…' );
+		$vc_resumo = has_excerpt() ? get_the_excerpt() : wp_trim_words( wp_strip_all_tags( strip_shortcodes( get_the_content() ) ), 34, '…' );
 		?>
 		<article id="post-<?php echo (int) $vc_id; ?>" class="substack-feed__item">
 			<div class="substack-feed__meta">

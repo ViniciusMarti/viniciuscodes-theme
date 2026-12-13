@@ -128,6 +128,23 @@ add_action(
 	}
 );
 
+add_action(
+	'admin_enqueue_scripts',
+	static function () {
+		wp_enqueue_style( 'vc-fontes', get_theme_file_uri( 'assets/fonts.css' ), array(), vc_asset_ver( 'assets/fonts.css' ) );
+		wp_enqueue_style( 'vc-admin', get_theme_file_uri( 'assets/admin.css' ), array( 'vc-fontes', 'colors' ), vc_asset_ver( 'assets/admin.css' ) );
+	},
+	999
+);
+
+add_action(
+	'login_enqueue_scripts',
+	static function () {
+		wp_enqueue_style( 'vc-fontes', get_theme_file_uri( 'assets/fonts.css' ), array(), vc_asset_ver( 'assets/fonts.css' ) );
+		wp_enqueue_style( 'vc-admin', get_theme_file_uri( 'assets/admin.css' ), array( 'vc-fontes' ), vc_asset_ver( 'assets/admin.css' ) );
+	}
+);
+
 add_filter(
 	'body_class',
 	static function ( array $classes ): array {
@@ -2652,12 +2669,6 @@ add_action(
 			exit;
 		}
 
-		// Redireciona /colofao/ para /sobre/#colofao
-		if ( preg_match( '#^/colofao(/.*)?$#i', $uri ) ) {
-			wp_safe_redirect( home_url( '/sobre/#colofao' ), 301 );
-			exit;
-		}
-
 		// Redireciona /feed-rss/ para /assinar/
 		if ( preg_match( '#^/feed-rss(/.*)?$#i', $uri ) ) {
 			wp_safe_redirect( home_url( '/assinar/' ), 301 );
@@ -2875,8 +2886,227 @@ add_filter(
 	2
 );
 
+/**
+ * Imprime o favicon SVG do tema também no painel administrativo e na tela de login.
+ */
+function vc_admin_login_favicon(): void {
+	$arquivo = 'assets/icons/favicon.svg';
+	$url     = get_theme_file_uri( $arquivo ) . '?v=' . vc_asset_ver( $arquivo );
+	echo '<link rel="icon" href="' . esc_url( $url ) . '" type="image/svg+xml" />' . "\n";
+}
+add_action( 'admin_head', 'vc_admin_login_favicon' );
+add_action( 'login_head', 'vc_admin_login_favicon' );
+
+/**
+ * Insere a caixinha discreta de newsletter no meio de posts longos (>= 6 parágrafos),
+ * evitando quebrar citações, listas ou figuras.
+ *
+ * @param string $content Conteúdo HTML renderizado do post.
+ * @return string
+ */
+function vc_inserir_newsletter_meio_texto( string $content ): string {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || is_feed() || is_admin() ) {
+		return $content;
+	}
+
+	if ( '' !== (string) get_post_meta( (int) get_the_ID(), '_vc_youtube_id', true ) ) {
+		return $content;
+	}
+
+	if ( false !== strpos( $content, 'vc-newsletter-meio-artigo' ) ) {
+		return $content;
+	}
+
+	if ( ! preg_match_all( '/<\/p>/i', $content, $p_matches ) || count( $p_matches[0] ) < 6 ) {
+		return $content;
+	}
+
+	if ( ! preg_match_all( '/<h2\b[^>]*>/i', $content, $h2_matches, PREG_OFFSET_CAPTURE ) ) {
+		return $content;
+	}
+
+	$tags_protegidas = array( 'div', 'blockquote', 'ul', 'ol', 'figure', 'table', 'details', 'section', 'aside' );
+	$offsets_validos = array();
+
+	foreach ( $h2_matches[0] as $match ) {
+		$offset = (int) $match[1];
+		$antes  = substr( $content, 0, $offset );
+		$dentro = false;
+
+		foreach ( $tags_protegidas as $tag ) {
+			$abertas  = preg_match_all( '/<' . $tag . '\b/i', $antes );
+			$fechadas = preg_match_all( '/<\/' . $tag . '>/i', $antes );
+			if ( $abertas > $fechadas ) {
+				$dentro = true;
+				break;
+			}
+		}
+
+		if ( ! $dentro ) {
+			$offsets_validos[] = $offset;
+		}
+	}
+
+	if ( empty( $offsets_validos ) ) {
+		return $content;
+	}
+
+	$alvo           = (int) floor( strlen( $content ) / 2 );
+	$posicao_insert = $offsets_validos[0];
+	$menor_dist     = abs( $offsets_validos[0] - $alvo );
+
+	foreach ( $offsets_validos as $offset ) {
+		$dist = abs( $offset - $alvo );
+		if ( $dist < $menor_dist ) {
+			$menor_dist     = $dist;
+			$posicao_insert = $offset;
+		}
+	}
+
+	ob_start();
+	get_template_part(
+		'template-parts/newsletter-box',
+		null,
+		array(
+			'origem'   => 'meio-artigo',
+			'variante' => 'inline',
+		)
+	);
+	$box = (string) ob_get_clean();
+
+	return substr( $content, 0, $posicao_insert ) . "\n" . $box . "\n" . substr( $content, $posicao_insert );
+}
+add_filter( 'the_content', 'vc_inserir_newsletter_meio_texto', 20 );
+
+/**
+ * Retorna a lista ativa de feeds RSS (sincronizada com rss.viniciuscodes.com.br)
+ * para exportação em OPML 2.0.
+ *
+ * @return array<int, array{name: string, url: string}>
+ */
+function vc_blogroll_feeds_opml(): array {
+	$feeds_file   = '/home/u903983301/rss-digest/feeds.json';
+	$blocked_file = '/home/u903983301/rss-digest/blocked_feeds.json';
+
+	if ( ! is_readable( $feeds_file ) ) {
+		return array();
+	}
+
+	$raw = json_decode( (string) file_get_contents( $feeds_file ), true );
+	if ( ! is_array( $raw ) ) {
+		return array();
+	}
+
+	$blocked_urls  = array();
+	$blocked_names = array();
+	if ( is_readable( $blocked_file ) ) {
+		$blocked = json_decode( (string) file_get_contents( $blocked_file ), true );
+		if ( is_array( $blocked ) ) {
+			foreach ( $blocked as $b ) {
+				if ( is_array( $b ) ) {
+					if ( ! empty( $b['url'] ) ) {
+						$blocked_urls[ strtolower( trim( (string) $b['url'] ) ) ] = true;
+					}
+					if ( ! empty( $b['name'] ) ) {
+						$blocked_names[ strtolower( trim( (string) $b['name'] ) ) ] = true;
+					}
+				} elseif ( is_string( $b ) ) {
+					$blocked_names[ strtolower( trim( $b ) ) ] = true;
+				}
+			}
+		}
+	}
+
+	$lista = array();
+	$vistos = array();
+	foreach ( $raw as $item ) {
+		if ( ! is_array( $item ) || empty( $item['url'] ) ) {
+			continue;
+		}
+		$url  = trim( (string) $item['url'] );
+		$name = trim( (string) ( $item['name'] ?? $url ) );
+		$ukey = strtolower( $url );
+		$nkey = strtolower( $name );
+
+		if ( isset( $blocked_urls[ $ukey ] ) || isset( $blocked_names[ $nkey ] ) || isset( $vistos[ $ukey ] ) ) {
+			continue;
+		}
+		$vistos[ $ukey ] = true;
+		$lista[]         = array(
+			'name' => $name,
+			'url'  => $url,
+		);
+	}
+
+	return $lista;
+}
+
+/**
+ * Serve o arquivo dinâmico /blogroll.opml em formato OPML 2.0 válido.
+ */
+function vc_servir_blogroll_opml(): void {
+	$req_path = wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH );
+	if ( '/ai' === $req_path || '/ai/' === $req_path ) {
+		wp_safe_redirect( home_url( '/ia/' ), 301 );
+		exit;
+	}
+	if ( '/colophon' === $req_path || '/colophon/' === $req_path ) {
+		wp_safe_redirect( home_url( '/colofao/' ), 301 );
+		exit;
+	}
+	if ( '/uses' === $req_path || '/uses/' === $req_path ) {
+		wp_safe_redirect( home_url( '/usos/' ), 301 );
+		exit;
+	}
+	if ( '/videos' === $req_path || '/videos/' === $req_path || '/tema/videos' === $req_path || '/tema/videos/' === $req_path ) {
+		wp_safe_redirect( home_url( '/' ), 301 );
+		exit;
+	}
+	if ( '/blogroll.opml' !== $req_path ) {
+		return;
+	}
+
+	$feeds = vc_blogroll_feeds_opml();
+	$xml_esc = static function ( string $v ): string {
+		return htmlspecialchars( $v, ENT_XML1 | ENT_QUOTES, 'UTF-8' );
+	};
+
+	status_header( 200 );
+	header( 'Content-Type: text/x-opml; charset=UTF-8' );
+	$disp = isset( $_GET['download'] ) ? 'attachment' : 'inline';
+	header( 'Content-Disposition: ' . $disp . '; filename="viniciuscodes-blogroll.opml"' );
+	header( 'X-Content-Type-Options: nosniff' );
+
+	echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+	echo '<opml version="2.0">' . "\n";
+	echo "  <head>\n";
+	echo '    <title>Blogroll de @viniciuscodes</title>' . "\n";
+	echo '    <dateModified>' . esc_html( gmdate( DATE_RFC2822 ) ) . '</dateModified>' . "\n";
+	echo "    <ownerName>Vinicius Oliveira</ownerName>\n";
+	echo "    <docs>http://opml.org/spec2.opml</docs>\n";
+	echo "  </head>\n";
+	echo "  <body>\n";
+	echo '    <outline text="Blogroll (@viniciuscodes)" title="Blogroll (@viniciuscodes)">' . "\n";
+
+	foreach ( $feeds as $f ) {
+		$parsed   = wp_parse_url( $f['url'] );
+		$html_url = ( ! empty( $parsed['scheme'] ) && ! empty( $parsed['host'] ) )
+			? $parsed['scheme'] . '://' . $parsed['host'] . '/'
+			: $f['url'];
+		$nome = $xml_esc( $f['name'] );
+
+		echo '      <outline type="rss" text="' . $nome . '" title="' . $nome . '" xmlUrl="' . $xml_esc( $f['url'] ) . '" htmlUrl="' . $xml_esc( $html_url ) . '" />' . "\n";
+	}
+
+	echo "    </outline>\n";
+	echo "  </body>\n";
+	echo "</opml>\n";
+	exit;
+}
+add_action( 'template_redirect', 'vc_servir_blogroll_opml', 1 );
+
 require_once get_theme_file_path( 'inc/image-rights-schema.php' );
 require_once get_theme_file_path( 'inc/contact-form.php' );
-require_once get_theme_file_path( 'inc/fediverse-boost.php' );
 require_once get_theme_file_path( 'inc/bluesky-autopost.php' );
 require_once get_theme_file_path( 'inc/agent-ready.php' );
+require_once get_theme_file_path( 'inc/admin-central.php' );

@@ -59,7 +59,22 @@ $vc_canais_youtube = array(
 <article data-page="blogroll">
 	<header class="term-header">
 		<h1 class="term-header__name"><?php the_title(); ?></h1>
-		<p class="term-header__desc">blogs e páginas pessoais que eu acompanho pela internet (o tradicional <em>blogroll</em> — lista de recomendações de leitura).</p>
+		<p class="term-header__desc">blogs e páginas pessoais que eu acompanho pela internet (o tradicional <em>blogroll</em>, lista de recomendações de leitura).</p>
+		<?php
+		$vc_opml_qtd = function_exists( 'vc_blogroll_feeds_opml' ) ? count( vc_blogroll_feeds_opml() ) : 0;
+		if ( $vc_opml_qtd > 0 ) :
+			?>
+			<div class="vc-contact-form__actions">
+				<a
+					class="vc-contact-form__submit"
+					href="<?php echo esc_url( home_url( '/blogroll.opml?download=1' ) ); ?>"
+					download="viniciuscodes-blogroll.opml"
+				>
+					baixar OPML (<?php echo esc_html( (string) $vc_opml_qtd ); ?> feeds)
+				</a>
+				<span class="vc-contact-form__privacy">importe todos no seu leitor de RSS em um clique.</span>
+			</div>
+		<?php endif; ?>
 	</header>
 
 	<ul class="blogroll-list">
