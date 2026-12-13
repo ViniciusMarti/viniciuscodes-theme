@@ -57,10 +57,12 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
 
 /* Varal de luzinhas de ponta a ponta pendurado na borda inferior dos temas */
 .varal.varal--topo {
+  box-sizing: border-box;
   display: flex;
   justify-content: space-around;
   align-items: flex-start;
   width: 100%;
+  max-width: 100%;
   height: 26px;
   padding: 0 12px;
   margin-top: -1px;
@@ -199,10 +201,18 @@ html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 4) {
   .varal.varal--topo span:nth-child(n + 19) {
     display: none;
   }
+
+  .varal.varal--topo span:nth-child(18)::after {
+    display: none;
+  }
 }
 
 @media (max-width: 680px) {
   .varal.varal--topo span:nth-child(n + 11) {
+    display: none;
+  }
+
+  .varal.varal--topo span:nth-child(10)::after {
     display: none;
   }
 }
