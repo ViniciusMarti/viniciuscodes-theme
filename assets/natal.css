@@ -70,9 +70,9 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
 .natal-garland__svg {
   display: block;
   width: 100%;
-  max-width: 960px;
+  max-width: none;
   height: 22px;
-  margin: 0 auto;
+  margin: 0;
 }
 
 /* Camada fixa de neve em Canvas (leve, sutil e abaixo do cabeçalho) */

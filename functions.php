@@ -386,9 +386,51 @@ function vc_imagem_social( int $post_id = 0 ): string {
 		$url   = ! empty( $midia ) ? $midia : get_theme_file_uri( 'assets/images/og-default.jpg' );
 	}
 
-	return function_exists( 'vc_garantir_imagem_social_jpg' )
-		? vc_garantir_imagem_social_jpg( $url )
-		: $url;
+	return vc_garantir_imagem_social_jpg( $url );
+}
+
+/**
+ * Garante compatibilidade universal de og:image/twitter:image convertendo .avif
+ * para uma cópia JPEG leve em cache (uploads/og-cache/), pois WhatsApp, LinkedIn
+ * e diversos crawlers sociais não renderizam AVIF em cartões Open Graph.
+ */
+function vc_garantir_imagem_social_jpg( string $url ): string {
+	if ( '' === $url || ! preg_match( '/\.avif(\?.*)?$/i', $url ) ) {
+		return $url;
+	}
+
+	$uploads = wp_upload_dir();
+	if ( empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) || ! str_starts_with( $url, (string) $uploads['baseurl'] ) ) {
+		return get_theme_file_uri( 'assets/images/og-default.jpg' );
+	}
+
+	$rel     = strtok( substr( $url, strlen( (string) $uploads['baseurl'] ) ), '?' );
+	$src_abs = (string) $uploads['basedir'] . $rel;
+	if ( ! file_exists( $src_abs ) || ! function_exists( 'imagecreatefromavif' ) || ! function_exists( 'imagejpeg' ) ) {
+		return get_theme_file_uri( 'assets/images/og-default.jpg' );
+	}
+
+	$cache_dir = (string) $uploads['basedir'] . '/og-cache';
+	if ( ! is_dir( $cache_dir ) ) {
+		wp_mkdir_p( $cache_dir );
+	}
+
+	$hash    = md5( $rel . '|' . (string) filemtime( $src_abs ) );
+	$dst_abs = $cache_dir . '/' . $hash . '.jpg';
+	$dst_url = (string) $uploads['baseurl'] . '/og-cache/' . $hash . '.jpg';
+
+	if ( ! file_exists( $dst_abs ) ) {
+		$im = @imagecreatefromavif( $src_abs );
+		if ( ! $im ) {
+			return get_theme_file_uri( 'assets/images/og-default.jpg' );
+		}
+		@imagejpeg( $im, $dst_abs, 82 );
+		imagedestroy( $im );
+	}
+
+	return ( file_exists( $dst_abs ) && filesize( $dst_abs ) > 0 )
+		? $dst_url
+		: get_theme_file_uri( 'assets/images/og-default.jpg' );
 }
 
 /** Data longa, no formato do site: "25 de setembro de 2026". */
