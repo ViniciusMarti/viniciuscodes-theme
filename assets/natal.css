@@ -79,7 +79,7 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
   margin-top: 6px;
   border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
   flex-shrink: 0;
-  animation: varal-piscar 3.6s ease-in-out infinite;
+  animation: varal-piscar 2.8s ease-in-out infinite;
 }
 
 /* Soquete + fiozinho curto pendurado na linha */
@@ -122,54 +122,63 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-toggle {
   margin-top: 5px;
 }
 
-/* Paleta das lâmpadas harmonizada com Web Raiz (Claro) */
+/* Paleta das lâmpadas harmonizada com Web Raiz (piscando em 2 blocos alternados de 2 lâmpadas) */
 .varal.varal--topo span:nth-child(4n + 1) {
   background-color: #d99b26;
+  --bulb-glow: rgba(242, 198, 109, 0.72);
   animation-delay: 0s;
 }
 
 .varal.varal--topo span:nth-child(4n + 2) {
   background-color: #c44536;
-  animation-delay: 0.9s;
+  --bulb-glow: rgba(224, 108, 96, 0.7);
+  animation-delay: 0s;
 }
 
 .varal.varal--topo span:nth-child(4n + 3) {
   background-color: #2563eb;
-  animation-delay: 1.8s;
+  --bulb-glow: rgba(122, 162, 247, 0.72);
+  animation-delay: -1.4s;
 }
 
 .varal.varal--topo span:nth-child(4n + 4) {
   background-color: #2e7d52;
-  animation-delay: 2.7s;
+  --bulb-glow: rgba(110, 196, 148, 0.68);
+  animation-delay: -1.4s;
 }
 
-/* Brilho suave das lâmpadas no Modo Escuro */
+/* Brilho mais quente das lâmpadas no Modo Escuro */
 html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 1) {
   background-color: #f2c66d;
-  box-shadow: 0 1px 8px 1px rgba(242, 198, 109, 0.55);
 }
 
 html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 2) {
   background-color: #e06c60;
-  box-shadow: 0 1px 8px 1px rgba(224, 108, 96, 0.52);
 }
 
 html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 3) {
   background-color: #7aa2f7;
-  box-shadow: 0 1px 8px 1px rgba(122, 162, 247, 0.55);
 }
 
 html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 4) {
   background-color: #6ec494;
-  box-shadow: 0 1px 8px 1px rgba(110, 196, 148, 0.5);
 }
 
 @keyframes varal-piscar {
-  0%, 100% {
-    opacity: 0.95;
+  0%, 42% {
+    opacity: 1;
+    filter: saturate(1.15) brightness(1.08);
+    box-shadow: 0 1px 7px 1px var(--bulb-glow);
   }
-  50% {
-    opacity: 0.45;
+  50%, 92% {
+    opacity: 0.2;
+    filter: saturate(0.25) brightness(0.75);
+    box-shadow: none;
+  }
+  100% {
+    opacity: 1;
+    filter: saturate(1.15) brightness(1.08);
+    box-shadow: 0 1px 7px 1px var(--bulb-glow);
   }
 }
 
