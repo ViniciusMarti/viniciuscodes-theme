@@ -1944,6 +1944,31 @@ function vc_servir_blogroll_opml(): void {
 }
 add_action( 'template_redirect', 'vc_servir_blogroll_opml', 1 );
 
+/**
+ * Remove comentarios de blocos Gutenberg legados (`<!-- wp:... -->`) antes do `wpautop`.
+ *
+ * No ClassicPress nao existe `do_blocks()`, entao o `wpautop` (prioridade 10)
+ * envolvia esses comentarios em `<p><!-- wp:image ... --></p>`. Dentro de
+ * `.wp-block-gallery` (CSS Grid), cada `<p>` vazio virava uma celula do grid
+ * e deslocava as fotos.
+ */
+function vc_limpar_comentarios_blocos_legados( string $content ): string {
+	if ( false === strpos( $content, '<!-- wp:' ) && false === strpos( $content, '<!-- /wp:' ) ) {
+		return $content;
+	}
+
+	// Remove comentarios de abertura e fechamento de blocos Gutenberg.
+	$content = (string) preg_replace( '/<!--\s*\/?wp:[a-z0-9\/_-]+(?:\s+[\s\S]*?)?\s*-->/i', '', $content );
+
+	// Evita linhas em branco entre <figure> dentro de galerias para o wpautop nao criar <p> vazios.
+	$content = (string) preg_replace( '/(<figure\b[^>]*wp-block-gallery[^>]*>)\s+/i', '$1', $content );
+	$content = (string) preg_replace( '/(<\/figure>)\s+(<figure\b[^>]*wp-block-image[^>]*>)/i', '$1$2', $content );
+	$content = (string) preg_replace( '/(<\/figure>)\s+(<\/figure>)/i', '$1$2', $content );
+
+	return $content;
+}
+add_filter( 'the_content', 'vc_limpar_comentarios_blocos_legados', 8 );
+
 require_once get_theme_file_path( 'inc/contact-form.php' );
 require_once get_theme_file_path( 'inc/bluesky-autopost.php' );
 require_once get_theme_file_path( 'inc/admin-comments.php' );
