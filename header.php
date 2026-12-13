@@ -253,7 +253,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 			?>
 				<a href="<?php echo esc_url( $vc_item['url'] ); ?>"<?php echo $vc_ativo ? ' aria-current="page" class="is-active"' : ''; ?>><?php echo esc_html( $vc_item['label'] ); ?></a>
 			<?php endforeach; ?>
-			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="<?php echo $vc_eh_assinar ? 'is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS ou e-mail">assinar</a>
+			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" class="<?php echo $vc_eh_assinar ? 'is-active' : ''; ?>"<?php echo $vc_eh_assinar ? ' aria-current="page"' : ''; ?> title="Assinar por RSS, Bluesky ou Fediverso">assinar</a>
 		</nav>
 
 		<div class="masthead__actions">

@@ -47,7 +47,7 @@
 		<nav class="colophon__col" aria-label="Sobre este site e assinatura">
 			<h2 class="colophon__heading">este site</h2>
 			<ul class="colophon__list">
-				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" title="Assinar por RSS ou E-mail">assinar (rss e e-mail)</a></li>
+				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>" title="Assinar por RSS, Bluesky ou Fediverso">assinar (rss e fediverso)</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/usos/' ) ); ?>">usos</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/colofao/' ) ); ?>">colofão</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/ia/' ) ); ?>">uso de ia</a></li>
