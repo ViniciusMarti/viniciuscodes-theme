@@ -167,18 +167,18 @@ html[data-theme="dark"] .varal.varal--topo span:nth-child(4n + 4) {
 @keyframes varal-piscar {
   0%, 42% {
     opacity: 1;
-    filter: saturate(1.15) brightness(1.08);
-    box-shadow: 0 1px 7px 1px var(--bulb-glow);
+    filter: brightness(1.18);
+    box-shadow: 0 1px 8px 1px var(--bulb-glow);
   }
   50%, 92% {
-    opacity: 0.2;
-    filter: saturate(0.25) brightness(0.75);
+    opacity: 0.34;
+    filter: brightness(0.85);
     box-shadow: none;
   }
   100% {
     opacity: 1;
-    filter: saturate(1.15) brightness(1.08);
-    box-shadow: 0 1px 7px 1px var(--bulb-glow);
+    filter: brightness(1.18);
+    box-shadow: 0 1px 8px 1px var(--bulb-glow);
   }
 }
 
