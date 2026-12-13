@@ -246,7 +246,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 			<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) :
 				$vc_eh_blogmas = is_page( 'blogmas' );
 			?>
-				<a href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>" class="masthead__nav-blogmas<?php echo $vc_eh_blogmas ? ' is-active' : ''; ?>"<?php echo $vc_eh_blogmas ? ' aria-current="page"' : ''; ?>>&#10022; blogmas</a>
+				<a href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>" class="masthead__nav-blogmas<?php echo $vc_eh_blogmas ? ' is-active' : ''; ?>"<?php echo $vc_eh_blogmas ? ' aria-current="page"' : ''; ?>>blogmas</a>
 			<?php endif; ?>
 			<?php foreach ( $vc_nav_itens as $vc_item ) :
 				$vc_ativo = is_page( $vc_item['slug'] );
@@ -300,7 +300,6 @@ $vc_eh_assinar = is_page( 'assinar' );
 	<div class="topics-bar__inner">
 		<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
 			<a class="topics-bar__item topics-bar__item--blogmas<?php echo is_page( 'blogmas' ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>"<?php echo is_page( 'blogmas' ) ? ' aria-current="page"' : ''; ?>>
-				<span aria-hidden="true">&#10022;</span>
 				<span>blogmas</span>
 			</a>
 		<?php endif; ?>

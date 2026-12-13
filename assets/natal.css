@@ -107,28 +107,20 @@ body.vc-natal.vc-natal-snow-paused .natal-snow-canvas {
   color: var(--natal-gold, var(--color-accent-text));
 }
 
-/* Destaque do link Blogmas no menu (desktop e mobile) */
+/* Link discreto do Blogmas no menu (alinhado aos demais links, sem pill) */
 body.vc-natal .masthead__nav a.masthead__nav-blogmas {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 20px;
-  background-color: var(--color-highlight-bg);
-  border: 1px solid var(--color-accent);
   color: var(--color-accent-text);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
 }
 
 body.vc-natal .masthead__nav a.masthead__nav-blogmas:hover,
 body.vc-natal .masthead__nav a.masthead__nav-blogmas.is-active {
-  background-color: var(--color-accent);
-  color: #ffffff;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* No mobile (<= 768px): ajusta área de toque do botão de neve, gorro no avatar 28px e link no drawer */
+/* No mobile (<= 768px): ajusta área de toque do botão de neve e gorro no avatar 28px */
 @media (max-width: 768px) {
   .natal-hat {
     top: 1px;
@@ -142,29 +134,12 @@ body.vc-natal .masthead__nav a.masthead__nav-blogmas.is-active {
     min-height: 40px;
     padding: 0;
   }
-
-  body.vc-natal .masthead__nav a.masthead__nav-blogmas {
-    align-self: flex-start;
-    margin-bottom: 4px;
-    font-size: var(--text-sm);
-    padding: 6px 12px;
-  }
 }
 
-/* No mobile, atalho imediato do Blogmas na barra de temas (oculto no desktop >= 769px para não duplicar) */
+/* No mobile, atalho discreto do Blogmas na barra de temas (oculto no desktop >= 769px) */
 body.vc-natal .topics-bar__item.topics-bar__item--blogmas {
-  padding: 2px 9px;
-  border-radius: 20px;
-  background-color: var(--color-highlight-bg);
-  border: 1px solid var(--color-accent);
   color: var(--color-accent-text);
-  font-weight: 700;
-}
-
-body.vc-natal .topics-bar__item.topics-bar__item--blogmas:hover,
-body.vc-natal .topics-bar__item.topics-bar__item--blogmas.is-active {
-  background-color: var(--color-accent);
-  color: #ffffff;
+  font-weight: 600;
 }
 
 @media (min-width: 769px) {

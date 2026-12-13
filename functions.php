@@ -103,7 +103,6 @@ add_action(
 
 		if ( is_page( 'blogmas' ) ) {
 			wp_enqueue_style( 'vc-blogmas', get_theme_file_uri( 'assets/blogmas.css' ), array( 'vc-theme' ), vc_asset_ver( 'assets/blogmas.css' ) );
-			wp_enqueue_script( 'vc-blogmas', get_theme_file_uri( 'assets/blogmas.js' ), array(), vc_asset_ver( 'assets/blogmas.js' ), true );
 		}
 
 		if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {

@@ -150,6 +150,15 @@
 		});
 	}
 
+	/* ------------------------------------------- fechar dropdown "mais" fora */
+	document.addEventListener('click', function (ev) {
+		document.querySelectorAll('details.topics-dropdown-details[open]').forEach(function (det) {
+			if (!det.contains(ev.target)) {
+				det.removeAttribute('open');
+			}
+		});
+	});
+
 	/* ------------------------------------------- filtros da estante (/leituras/) */
 	var raizLeituras = document.querySelector('[data-readings-root]');
 

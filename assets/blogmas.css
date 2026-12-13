@@ -1,305 +1,64 @@
 /* ==========================================================================
-   PÁGINA /blogmas/ — CALENDÁRIO DO ADVENTO NATALINO E COLORIDO
-   Carregado exclusivamente na página Blogmas (ver functions.php).
+   PÁGINA /blogmas/ — ÍNDICE EDITORIAL INDIEWEB (SEM CARDS COLORIDOS OU GRADIENTES)
    ========================================================================== */
 
-.blogmas-page {
-  --bm-pine-bg: #164e3a;
-  --bm-pine-border: #1f6b50;
-  --bm-berry-bg: #9b1c2c;
-  --bm-berry-border: #b82538;
-  --bm-gold-bg: #b4690e;
-  --bm-gold-border: #cf7d17;
-  --bm-holly-bg: #265947;
-  --bm-holly-border: #33755d;
-  --bm-xmas-bg: linear-gradient(135deg, #9b1c2c 0%, #c83e2b 55%, #c98a1c 100%);
-}
-
-/* Cabeçalho editorial limpo (sem degradê) */
-.blogmas-hero {
-  margin: 0 0 1.75rem;
-  padding: 0 0 1.5rem;
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-}
-
-.blogmas-hero__ornaments {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.75rem;
-  color: var(--bm-pine-bg);
-  opacity: 0.85;
-}
-
-.blogmas-hero__kind {
-  margin: 0 0 0.3rem;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-meta);
-}
-
-.blogmas-hero__title {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.85rem, 4vw, 2.35rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--color-text);
-}
-
-.blogmas-hero__desc {
-  max-width: 56ch;
-  margin: 0 0 1.25rem;
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--color-meta);
-}
-
-/* Barra de progresso sólida em verde pinheiro */
-.blogmas-progress {
-  max-width: 420px;
-  margin: 0;
-}
-
-.blogmas-progress__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.45rem;
+.blogmas-intro {
+  margin: 0.55rem 0 0;
   font-size: var(--text-sm);
   color: var(--color-meta);
-  font-variant-numeric: tabular-nums;
 }
 
-.blogmas-progress__row strong {
-  color: var(--color-text);
-  font-weight: 700;
-}
-
-.blogmas-progress__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.blogmas-inline-icon {
-  display: inline-flex;
-  align-items: center;
-  color: var(--bm-pine-bg);
-  line-height: 1;
-}
-
-.blogmas-progress__pct {
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.blogmas-progress__bar {
-  display: block;
-  width: 100%;
-  height: 6px;
-  border: 0;
-  border-radius: 999px;
-  background-color: var(--color-border);
-  overflow: hidden;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-.blogmas-progress__bar::-webkit-progress-bar {
-  background-color: var(--color-border);
-  border-radius: 999px;
-}
-
-.blogmas-progress__bar::-webkit-progress-value {
-  background-color: var(--bm-pine-bg);
-  border-radius: 999px;
-}
-
-.blogmas-progress__bar::-moz-progress-bar {
-  background-color: var(--bm-pine-bg);
-  border-radius: 999px;
-}
-
-/* Grade do Calendário do Advento */
 .blogmas-calendar {
   margin: 0 0 2.5rem;
 }
 
-.blogmas-grid {
+.blogmas-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.blogmas-list__item {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem 1.15rem;
+  padding: 0.78rem 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.blogmas-day {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.85rem;
-  min-height: 152px;
-  padding: 1rem 1.05rem;
-  border-radius: 14px;
-  border: 2px solid var(--color-border);
-  background-color: var(--color-surface);
-  color: var(--color-meta);
-  text-decoration: none;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-}
-
-.blogmas-day__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.blogmas-day__num {
-  font-size: 1.65rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.blogmas-day__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.16);
-  line-height: 1;
-  pointer-events: none;
-}
-
-.blogmas-day__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
-  font-size: 0.94rem;
-  font-weight: 600;
-  line-height: 1.38;
-  margin-top: auto;
-}
-
-.blogmas-day__status {
-  margin-top: auto;
+.blogmas-list__date {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: var(--text-xs);
+  color: var(--color-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.blogmas-list__item.is-christmas .blogmas-list__date {
+  color: var(--color-accent-text);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.72;
 }
 
-/* Portinhas abertas — cores natalinas vibrantes */
-.blogmas-day--open {
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.blogmas-day--open .blogmas-day__title {
-  color: #ffffff;
-}
-
-.blogmas-day--open.blogmas-day--pine {
-  background-color: var(--bm-pine-bg);
-  border-color: var(--bm-pine-border);
-}
-
-.blogmas-day--open.blogmas-day--berry {
-  background-color: var(--bm-berry-bg);
-  border-color: var(--bm-berry-border);
-}
-
-.blogmas-day--open.blogmas-day--gold {
-  background-color: var(--bm-gold-bg);
-  border-color: var(--bm-gold-border);
-}
-
-.blogmas-day--open.blogmas-day--holly {
-  background-color: var(--bm-holly-bg);
-  border-color: var(--bm-holly-border);
-}
-
-.blogmas-day--open:hover,
-.blogmas-day--open:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
-  filter: brightness(1.06);
+.blogmas-list__link {
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
   text-decoration: none;
 }
 
-/* Portinhas fechadas (aguardando abrir) */
-.blogmas-day--next {
-  border-style: dashed;
-  border-color: #b91c1c;
-  background-color: rgba(185, 28, 28, 0.05);
-  color: var(--color-text);
+.blogmas-list__link:hover,
+.blogmas-list__link:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.blogmas-day--next .blogmas-day__icon {
-  background-color: rgba(185, 28, 28, 0.12);
-  color: #b91c1c;
-}
-
-.blogmas-day--locked {
-  border-style: dashed;
-  border-color: var(--color-border-strong);
-  background-color: transparent;
-  opacity: 0.62;
-}
-
-.blogmas-day--locked .blogmas-day__icon {
-  background-color: var(--color-border);
-}
-
-/* Dia 25 (Natal) em destaque especial */
-.blogmas-day--christmas {
-  border-color: #d97706;
-  background: linear-gradient(135deg, rgba(155, 28, 44, 0.12) 0%, rgba(217, 119, 6, 0.16) 100%);
-  opacity: 1;
-}
-
-.blogmas-day--christmas.blogmas-day--open {
-  background: var(--bm-xmas-bg);
-  border-color: #f59e0b;
-}
-
-.blogmas-day--christmas .blogmas-day__num {
-  font-size: 1.9rem;
-}
-
-@media (min-width: 580px) {
-  .blogmas-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .blogmas-day {
-    min-height: 168px;
-    padding: 1.1rem 1.15rem;
-  }
-}
-
-@media (min-width: 860px) {
-  .blogmas-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .blogmas-day {
-    min-height: 178px;
-  }
-
-  .blogmas-day--christmas {
-    grid-column: 1 / -1;
-  }
+.blogmas-list__pending {
+  color: var(--color-meta);
+  font-size: var(--text-sm);
+  font-style: italic;
+  opacity: 0.72;
 }
