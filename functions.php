@@ -2106,10 +2106,6 @@ function vc_servir_blogroll_opml(): void {
 		wp_safe_redirect( home_url( '/colofao/' ), 301 );
 		exit;
 	}
-	if ( '/uses' === $req_path || '/uses/' === $req_path ) {
-		wp_safe_redirect( home_url( '/usos/' ), 301 );
-		exit;
-	}
 	if ( '/videos' === $req_path || '/videos/' === $req_path || '/tema/videos' === $req_path || '/tema/videos/' === $req_path ) {
 		wp_safe_redirect( home_url( '/' ), 301 );
 		exit;
