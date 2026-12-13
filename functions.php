@@ -1946,3 +1946,4 @@ add_action( 'template_redirect', 'vc_servir_blogroll_opml', 1 );
 
 require_once get_theme_file_path( 'inc/contact-form.php' );
 require_once get_theme_file_path( 'inc/bluesky-autopost.php' );
+require_once get_theme_file_path( 'inc/admin-comments.php' );
