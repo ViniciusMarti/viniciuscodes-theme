@@ -2537,16 +2537,6 @@ a:focus:not(:focus-visible) {
   }
 }
 
-/* Ajuste da barra fixa com a Admin Bar do WordPress ativa */
-body.admin-bar .masthead--substack {
-  top: 32px;
-}
-@media screen and (max-width: 782px) {
-  body.admin-bar .masthead--substack {
-    top: 46px;
-  }
-}
-
 /* ==========================================================================
    ESTANTE DE LEITURAS (/leituras/) — SINCRONIZADA COM O NOTION
    ========================================================================== */
