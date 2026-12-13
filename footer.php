@@ -21,7 +21,6 @@
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/arquivo/' ) ); ?>">arquivo</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/leituras/' ) ); ?>">leituras</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/viagens/' ) ); ?>">viagens</a></li>
-				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/tema/videos/' ) ); ?>">vídeos</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/blogmas/' ) ); ?>">blogmas</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/blogroll/' ) ); ?>">blogs que leio</a></li>
 				<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/contato/' ) ); ?>">contato</a></li>
