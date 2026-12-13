@@ -332,14 +332,11 @@ function vc_admin_comments_append_inline_replies( string $comment_text, $comment
 		return $comment_text;
 	}
 
-	$date_format = get_option( 'date_format', 'd/m/Y' );
-	$time_format = get_option( 'time_format', 'H:i' );
-
 	$html = '<div class="vc-admin-inline-replies">';
 	foreach ( $replies_map[ $comment_id ] as $reply ) {
 		$reply_id   = (int) $reply->comment_ID;
 		$edit_url   = admin_url( 'comment.php?action=editcomment&c=' . $reply_id );
-		$reply_date = mysql2date( $date_format . ' \à\s ' . $time_format, $reply->comment_date );
+		$reply_date = mysql2date( 'd/m/Y \à\s H:i', $reply->comment_date );
 		$reply_body = wpautop( esc_html( trim( (string) $reply->comment_content ) ) );
 
 		$html .= '<div class="vc-admin-inline-reply">';
@@ -358,12 +355,29 @@ function vc_admin_comments_append_inline_replies( string $comment_text, $comment
 add_filter( 'comment_text', 'vc_admin_comments_append_inline_replies', 20, 2 );
 
 /**
- * Adiciona a coluna "Status" na tabela de comentários do painel.
+ * Ajusta as colunas da tabela de comentários:
+ * - Remove a coluna redundante "Comment-Type".
+ * - Exibe a coluna "Status" apenas quando faz sentido (oculta nas abas já filtradas
+ *   por "Sem resposta" ou "Respondidos", onde todas as linhas têm o mesmo status).
  *
  * @param array<string, string> $columns Colunas existentes.
  * @return array<string, string>
  */
 function vc_admin_comments_columns( array $columns ): array {
+	// Remove coluna redundante Comment-Type (adicionada por plugins ou pelo núcleo).
+	foreach ( $columns as $key => $label ) {
+		$norm_key   = strtolower( (string) $key );
+		$norm_label = strtolower( wp_strip_all_tags( (string) $label ) );
+		if ( in_array( $norm_key, array( 'comment_type', 'comment-type', 'type' ), true ) || 'comment-type' === $norm_label ) {
+			unset( $columns[ $key ] );
+		}
+	}
+
+	// Nas abas "Sem resposta" e "Respondidos", a coluna Status seria repetitiva.
+	if ( '' !== vc_admin_comments_current_filter() ) {
+		return $columns;
+	}
+
 	$new_columns = array();
 	$inserted    = false;
 
@@ -381,7 +395,7 @@ function vc_admin_comments_columns( array $columns ): array {
 
 	return $new_columns;
 }
-add_filter( 'manage_edit-comments_columns', 'vc_admin_comments_columns' );
+add_filter( 'manage_edit-comments_columns', 'vc_admin_comments_columns', 999 );
 
 /**
  * Renderiza a etiqueta visual de status para cada linha da lista de comentários.
