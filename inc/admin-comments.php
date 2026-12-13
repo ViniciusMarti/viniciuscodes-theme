@@ -168,7 +168,7 @@ function vc_admin_comments_reply_counts(): array {
 }
 
 /**
- * Adiciona as abas "Sem resposta" e "Respondidos" no topo da tela de Comentários.
+ * Simplifica as abas no topo da tela de Comentários e adiciona "Sem resposta" e "Respondidos".
  *
  * @param array<string, string> $views Abas originais do ClassicPress.
  * @return array<string, string>
@@ -177,10 +177,23 @@ function vc_admin_comments_views( array $views ): array {
 	$current = vc_admin_comments_current_filter();
 	$counts  = vc_admin_comments_reply_counts();
 
-	// Quando uma das nossas abas está ativa, remove o destaque "current" da aba "Todos".
-	if ( '' !== $current && isset( $views['all'] ) ) {
-		$views['all'] = str_replace( 'class="current"', '', $views['all'] );
-		$views['all'] = str_replace( 'aria-current="page"', '', $views['all'] );
+	// Remove abas redundantes para manter a barra limpa.
+	unset( $views['mine'], $views['approved'] );
+
+	// Quando uma das nossas abas está ativa, remove o destaque "current" de "Todos"
+	// e mantém o contador real de todos os comentários.
+	if ( isset( $views['all'] ) ) {
+		if ( '' !== $current ) {
+			$views['all'] = str_replace( 'class="current"', '', $views['all'] );
+			$views['all'] = str_replace( 'aria-current="page"', '', $views['all'] );
+		}
+		$wp_counts    = wp_count_comments();
+		$real_all     = (int) ( $wp_counts->all ?? 0 );
+		$views['all'] = preg_replace(
+			'/(<span class="all-count">)[^<]*(<\/span>)/',
+			'${1}' . number_format_i18n( $real_all ) . '${2}',
+			$views['all']
+		);
 	}
 
 	$base_url = admin_url( 'edit-comments.php' );
@@ -205,21 +218,27 @@ function vc_admin_comments_views( array $views ): array {
 		number_format_i18n( $counts['answered'] )
 	);
 
-	// Insere logo após "Todos" para acesso imediato.
-	$new_views = array();
-	$inserted  = false;
-	foreach ( $views as $key => $link ) {
-		$new_views[ $key ] = $link;
-		if ( 'all' === $key ) {
-			$new_views['vc_unanswered'] = $unanswered_link;
-			$new_views['vc_answered']   = $answered_link;
-			$inserted                   = true;
-		}
-	}
+	// Ordem enxuta: Sem resposta | Respondidos | Pendente | Todos | Spam | Lixo (se houver)
+	$new_views = array(
+		'vc_unanswered' => $unanswered_link,
+		'vc_answered'   => $answered_link,
+	);
 
-	if ( ! $inserted ) {
-		$new_views['vc_unanswered'] = $unanswered_link;
-		$new_views['vc_answered']   = $answered_link;
+	if ( isset( $views['moderated'] ) ) {
+		$new_views['moderated'] = $views['moderated'];
+	}
+	if ( isset( $views['all'] ) ) {
+		$new_views['all'] = $views['all'];
+	}
+	if ( isset( $views['spam'] ) ) {
+		$new_views['spam'] = $views['spam'];
+	}
+	if ( isset( $views['trash'] ) ) {
+		$comment_status = isset( $_GET['comment_status'] ) ? sanitize_key( wp_unslash( $_GET['comment_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$trash_count    = isset( $wp_counts ) ? (int) ( $wp_counts->trash ?? 0 ) : 0;
+		if ( $trash_count > 0 || 'trash' === $comment_status ) {
+			$new_views['trash'] = $views['trash'];
+		}
 	}
 
 	return $new_views;
