@@ -408,4 +408,29 @@
 			window.gtag('event', 'clique_link_externo', { dominio: host, texto: texto, destino: alvo.href, pagina: pagina });
 		}
 	}, { passive: true });
+
+	/* ------------------------------------------- comparador antes / depois */
+	var comparadores = document.querySelectorAll('[data-vc-compare]');
+	comparadores.forEach(function (bloco) {
+		var range = bloco.querySelector('.vc-compare__range');
+		if (!range) {
+			return;
+		}
+
+		var atualizar = function (valor) {
+			var pct = Math.max(0, Math.min(100, Number(valor)));
+			bloco.style.setProperty('--vc-pos', pct + '%');
+			bloco.classList.toggle('is-hide-before', pct < 14);
+			bloco.classList.toggle('is-hide-after', pct > 86);
+		};
+
+		atualizar(bloco.getAttribute('data-start') || range.value || 50);
+
+		range.addEventListener('input', function () {
+			atualizar(range.value);
+		});
+		range.addEventListener('change', function () {
+			atualizar(range.value);
+		});
+	});
 })();

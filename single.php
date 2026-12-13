@@ -47,11 +47,16 @@ while ( have_posts() ) :
 
 			<?php if ( $vc_temas ) : ?>
 				<div class="article__end-themes" aria-label="temas deste texto">
-					<?php foreach ( $vc_temas as $vc_tema ) : ?>
-						<a class="article__end-theme-link p-category" href="<?php echo esc_url( '/tema/' . $vc_tema['slug'] . '/' ); ?>">
-							<span>#<?php echo esc_html( mb_strtolower( (string) $vc_tema['nome'], 'UTF-8' ) ); ?></span>
-						</a>
-					<?php endforeach; ?>
+					<h3 class="article__end-themes-title">
+						<span>temas deste texto</span>
+					</h3>
+					<div class="article__end-themes-list">
+						<?php foreach ( $vc_temas as $vc_tema ) : ?>
+							<a class="article__end-theme-link p-category" href="<?php echo esc_url( '/tema/' . $vc_tema['slug'] . '/' ); ?>">
+								<span>#<?php echo esc_html( mb_strtolower( (string) $vc_tema['nome'], 'UTF-8' ) ); ?></span>
+							</a>
+						<?php endforeach; ?>
+					</div>
 				</div>
 			<?php endif; ?>
 		</div>

@@ -82,6 +82,17 @@ if ( post_password_required() ) {
 	<?php if ( comments_open() ) : ?>
 		<div class="post-comments__form-wrapper">
 			<?php
+			$commenter = wp_get_current_commenter();
+			$consent   = empty( $commenter['comment_author_email'] ) && empty( $commenter['comment_author'] ) ? '' : ' checked="checked"';
+
+			$google_autofill = '';
+			if ( ! is_user_logged_in() ) {
+				$google_autofill = '<div class="post-comments__google">'
+					. '<div id="vc-google-signin"></div>'
+					. '<span id="vc-google-status" class="post-comments__google-status" aria-live="polite"></span>'
+					. '</div>';
+			}
+
 			comment_form(
 				array(
 					'title_reply'          => 'deixar um comentário',
@@ -89,30 +100,103 @@ if ( post_password_required() ) {
 					'cancel_reply_link'    => 'cancelar resposta',
 					'label_submit'         => 'publicar comentário',
 					'class_submit'         => 'post-comments__submit',
-					'comment_notes_before' => '',
+					'comment_notes_before' => $google_autofill,
 					'comment_notes_after'  => '',
 					'comment_field'        => '<div class="post-comments__field">'
 						. '<label for="comment">mensagem <span class="required">*</span></label>'
 						. '<textarea id="comment" name="comment" cols="45" rows="5" required></textarea>'
 						. '</div>',
 					'fields'               => array(
-						'author' => '<div class="post-comments__field">'
+						'author'  => '<div class="post-comments__field">'
 							. '<label for="author">nome ou como prefere ser chamado <span class="required">*</span></label>'
 							. '<input id="author" name="author" type="text" value="' . esc_attr( $commenter['comment_author'] ?? '' ) . '" size="30" required autocomplete="name" />'
 							. '</div>',
-						'email'  => '<div class="post-comments__field">'
+						'email'   => '<div class="post-comments__field">'
 							. '<label for="email">e-mail <span class="post-comments__hint">(opcional, não será publicado)</span></label>'
 							. '<input id="email" name="email" type="email" value="' . esc_attr( $commenter['comment_author_email'] ?? '' ) . '" size="30" autocomplete="email" />'
 							. '</div>',
-						'url'    => '<div class="post-comments__field">'
+						'url'     => '<div class="post-comments__field">'
 							. '<label for="url">seu blog ou site pessoal <span class="post-comments__hint">(opcional)</span></label>'
 							. '<input id="url" name="url" type="text" value="' . esc_attr( $commenter['comment_author_url'] ?? '' ) . '" size="30" placeholder="ex.: viniciuscodes.com.br" autocomplete="url" />'
+							. '</div>',
+						'cookies' => '<div class="post-comments__cookies">'
+							. '<input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes"' . $consent . ' />'
+							. '<label for="wp-comment-cookies-consent">salvar meu nome, e-mail e site neste navegador para a próxima vez que eu comentar</label>'
 							. '</div>',
 					),
 				)
 			);
 			?>
 		</div>
+		<?php if ( ! is_user_logged_in() ) : ?>
+			<script src="https://accounts.google.com/gsi/client" async defer></script>
+			<script>
+			(function () {
+				var CLIENT_ID = '179344902133-nen7urdiu9jd4g61suvlm5ht2aqvd5hl.apps.googleusercontent.com';
+
+				function decodeJwtPayload(token) {
+					var parts = token.split('.');
+					if (parts.length < 2) return null;
+					var base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+					while (base64.length % 4) base64 += '=';
+					var binary = atob(base64);
+					var bytes = new Uint8Array(binary.length);
+					for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+					return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+				}
+
+				function onGoogleCredential(response) {
+					if (!response || !response.credential) return;
+					try {
+						var payload = decodeJwtPayload(response.credential);
+						if (!payload) return;
+						var authorEl = document.getElementById('author');
+						var emailEl = document.getElementById('email');
+						var consentEl = document.getElementById('wp-comment-cookies-consent');
+						var statusEl = document.getElementById('vc-google-status');
+						var commentEl = document.getElementById('comment');
+
+						if (authorEl && payload.name) authorEl.value = payload.name;
+						if (emailEl && payload.email) emailEl.value = payload.email;
+						if (consentEl) consentEl.checked = true;
+						if (statusEl) {
+							statusEl.textContent = 'nome e e-mail preenchidos com Google.';
+						}
+						if (commentEl && !commentEl.value.trim()) {
+							commentEl.focus();
+						}
+					} catch (e) {}
+				}
+
+				function initGoogleButton() {
+					var container = document.getElementById('vc-google-signin');
+					if (!container || !window.google || !google.accounts || !google.accounts.id) return false;
+					google.accounts.id.initialize({
+						client_id: CLIENT_ID,
+						callback: onGoogleCredential
+					});
+					google.accounts.id.renderButton(container, {
+						theme: 'outline',
+						size: 'medium',
+						text: 'continue_with',
+						shape: 'rectangular',
+						locale: 'pt-BR'
+					});
+					return true;
+				}
+
+				if (!initGoogleButton()) {
+					var attempts = 0;
+					var timer = setInterval(function () {
+						attempts++;
+						if (initGoogleButton() || attempts > 40) {
+							clearInterval(timer);
+						}
+					}, 150);
+				}
+			})();
+			</script>
+		<?php endif; ?>
 	<?php else : ?>
 		<p class="post-comments__closed">os comentários para este texto estão encerrados.</p>
 	<?php endif; ?>
