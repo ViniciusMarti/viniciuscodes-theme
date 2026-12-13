@@ -1945,29 +1945,76 @@ function vc_servir_blogroll_opml(): void {
 add_action( 'template_redirect', 'vc_servir_blogroll_opml', 1 );
 
 /**
- * Remove comentarios de blocos Gutenberg legados (`<!-- wp:... -->`) antes do `wpautop`.
+ * Shortcode [antes_depois] para comparacao interativa de duas imagens com slider.
  *
- * No ClassicPress nao existe `do_blocks()`, entao o `wpautop` (prioridade 10)
- * envolvia esses comentarios em `<p><!-- wp:image ... --></p>`. Dentro de
- * `.wp-block-gallery` (CSS Grid), cada `<p>` vazio virava uma celula do grid
- * e deslocava as fotos.
+ * Uso:
+ * [antes_depois antes="URL" depois="URL" alt_antes="..." alt_depois="..." legenda="..."]
  */
-function vc_limpar_comentarios_blocos_legados( string $content ): string {
-	if ( false === strpos( $content, '<!-- wp:' ) && false === strpos( $content, '<!-- /wp:' ) ) {
-		return $content;
+function vc_shortcode_antes_depois( $atts ): string {
+	$atts = shortcode_atts(
+		array(
+			'antes'         => '',
+			'depois'        => '',
+			'alt_antes'     => 'Versão anterior',
+			'alt_depois'    => 'Versão atual',
+			'rotulo_antes'  => 'antes',
+			'rotulo_depois' => 'depois',
+			'legenda'       => '',
+			'inicio'        => '50',
+		),
+		$atts,
+		'antes_depois'
+	);
+
+	$antes  = esc_url( (string) $atts['antes'] );
+	$depois = esc_url( (string) $atts['depois'] );
+
+	if ( '' === $antes || '' === $depois ) {
+		return '';
 	}
 
-	// Remove comentarios de abertura e fechamento de blocos Gutenberg.
-	$content = (string) preg_replace( '/<!--\s*\/?wp:[a-z0-9\/_-]+(?:\s+[\s\S]*?)?\s*-->/i', '', $content );
+	$alt_antes     = esc_attr( (string) $atts['alt_antes'] );
+	$alt_depois    = esc_attr( (string) $atts['alt_depois'] );
+	$rotulo_antes  = esc_html( (string) $atts['rotulo_antes'] );
+	$rotulo_depois = esc_html( (string) $atts['rotulo_depois'] );
+	$legenda       = trim( (string) $atts['legenda'] );
+	$inicio        = max( 0, min( 100, (int) $atts['inicio'] ) );
 
-	// Evita linhas em branco entre <figure> dentro de galerias para o wpautop nao criar <p> vazios.
-	$content = (string) preg_replace( '/(<figure\b[^>]*wp-block-gallery[^>]*>)\s+/i', '$1', $content );
-	$content = (string) preg_replace( '/(<\/figure>)\s+(<figure\b[^>]*wp-block-image[^>]*>)/i', '$1$2', $content );
-	$content = (string) preg_replace( '/(<\/figure>)\s+(<\/figure>)/i', '$1$2', $content );
+	// Fallback limpo para leitores de RSS (sem JS/CSS interativo).
+	if ( is_feed() ) {
+		$out  = '<figure><img src="' . $antes . '" alt="' . $alt_antes . '" /><figcaption>' . $rotulo_antes . '</figcaption></figure>';
+		$out .= '<figure><img src="' . $depois . '" alt="' . $alt_depois . '" /><figcaption>' . $rotulo_depois . '</figcaption></figure>';
+		if ( '' !== $legenda ) {
+			$out .= '<p><em>' . esc_html( $legenda ) . '</em></p>';
+		}
+		return $out;
+	}
 
-	return $content;
+	$html  = '<figure class="vc-compare" data-vc-compare data-start="' . $inicio . '">';
+	$html .= '<div class="vc-compare__stage">';
+	$html .= '<img class="vc-compare__img vc-compare__img--after" src="' . $depois . '" alt="' . $alt_depois . '" loading="lazy" decoding="async" draggable="false" />';
+	$html .= '<div class="vc-compare__before">';
+	$html .= '<img class="vc-compare__img vc-compare__img--before" src="' . $antes . '" alt="' . $alt_antes . '" loading="lazy" decoding="async" draggable="false" />';
+	$html .= '</div>';
+	$html .= '<span class="vc-compare__label vc-compare__label--before" aria-hidden="true">' . $rotulo_antes . '</span>';
+	$html .= '<span class="vc-compare__label vc-compare__label--after" aria-hidden="true">' . $rotulo_depois . '</span>';
+	$html .= '<div class="vc-compare__divider" aria-hidden="true">';
+	$html .= '<span class="vc-compare__handle">';
+	$html .= '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 3 12 9 6"></polyline><polyline points="15 6 21 12 15 18"></polyline></svg>';
+	$html .= '</span>';
+	$html .= '</div>';
+	$html .= '<input class="vc-compare__range" type="range" min="0" max="100" value="' . $inicio . '" aria-label="Comparar antes e depois: arraste para a esquerda ou para a direita" />';
+	$html .= '</div>';
+
+	if ( '' !== $legenda ) {
+		$html .= '<figcaption class="vc-compare__caption">' . esc_html( $legenda ) . '</figcaption>';
+	}
+
+	$html .= '</figure>';
+
+	return $html;
 }
-add_filter( 'the_content', 'vc_limpar_comentarios_blocos_legados', 8 );
+add_shortcode( 'antes_depois', 'vc_shortcode_antes_depois' );
 
 require_once get_theme_file_path( 'inc/contact-form.php' );
 require_once get_theme_file_path( 'inc/bluesky-autopost.php' );

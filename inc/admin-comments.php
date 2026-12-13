@@ -1,10 +1,10 @@
 <?php
 /**
- * Melhorias na tela de Comentários do ClassicPress (wp-admin/edit-comments.php).
+ * Melhorias na tela de Comentários do WordPress (wp-admin/edit-comments.php).
  *
  * Adiciona:
  * 1. Abas de filtro "Sem resposta" e "Respondidos" no topo da lista.
- * 2. Coluna "Status" com etiquetas visuais no padrão nativo do ClassicPress.
+ * 2. Coluna "Status" com etiquetas visuais no padrão nativo do WordPress.
  * 3. Prévia das respostas do autor logo abaixo do comentário do visitante.
  *
  * @package ViniciusCodes
@@ -170,7 +170,7 @@ function vc_admin_comments_reply_counts(): array {
 /**
  * Simplifica as abas no topo da tela de Comentários e adiciona "Sem resposta" e "Respondidos".
  *
- * @param array<string, string> $views Abas originais do ClassicPress.
+ * @param array<string, string> $views Abas originais do WordPress.
  * @return array<string, string>
  */
 function vc_admin_comments_views( array $views ): array {
