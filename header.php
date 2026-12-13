@@ -275,25 +275,6 @@ $vc_eh_assinar = is_page( 'assinar' );
 		</div>
 	</div>
 </header>
-<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
-<div class="natal-garland" aria-hidden="true">
-	<svg class="natal-garland__svg" viewBox="0 0 960 22" preserveAspectRatio="none" fill="none">
-		<path d="M0 2 Q 80 14, 160 3 T 320 3 T 480 3 T 640 3 T 800 3 T 960 2" stroke="var(--color-border-strong)" stroke-width="1" fill="none" />
-		<circle class="natal-bulb" cx="45" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="115" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="200" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="280" cy="9" r="2.5" fill="#fff0c2" />
-		<circle class="natal-bulb" cx="360" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="440" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="520" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="600" cy="9" r="2.5" fill="#fff0c2" />
-		<circle class="natal-bulb" cx="680" cy="9" r="2.6" fill="#f0c46c" />
-		<circle class="natal-bulb" cx="760" cy="9" r="2.5" fill="#d45d5d" />
-		<circle class="natal-bulb" cx="840" cy="9" r="2.6" fill="#6bb38a" />
-		<circle class="natal-bulb" cx="915" cy="9" r="2.5" fill="#fff0c2" />
-	</svg>
-</div>
-<?php endif; ?>
 <div class="mobile-nav-backdrop" data-menu-backdrop aria-hidden="true"></div>
 
 <div class="topics-bar">
@@ -359,6 +340,25 @@ $vc_eh_assinar = is_page( 'assinar' );
 		<?php endif; ?>
 	</div>
 </div>
+<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
+<div class="natal-garland" aria-hidden="true">
+	<svg class="natal-garland__svg" viewBox="0 0 960 22" preserveAspectRatio="xMidYMin slice" fill="none">
+		<path d="M0 1 Q 80 15, 160 1 Q 240 15, 320 1 Q 400 15, 480 1 Q 560 15, 640 1 Q 720 15, 800 1 Q 880 15, 960 1" stroke="var(--color-border-strong)" stroke-width="1" fill="none" />
+		<circle class="natal-bulb" cx="45" cy="9" r="2.6" fill="#f0c46c" />
+		<circle class="natal-bulb" cx="115" cy="9" r="2.5" fill="#d45d5d" />
+		<circle class="natal-bulb" cx="200" cy="9" r="2.6" fill="#6bb38a" />
+		<circle class="natal-bulb" cx="280" cy="9" r="2.5" fill="#f0c46c" />
+		<circle class="natal-bulb" cx="360" cy="9" r="2.6" fill="#d45d5d" />
+		<circle class="natal-bulb" cx="440" cy="9" r="2.5" fill="#6bb38a" />
+		<circle class="natal-bulb" cx="520" cy="9" r="2.6" fill="#f0c46c" />
+		<circle class="natal-bulb" cx="600" cy="9" r="2.5" fill="#d45d5d" />
+		<circle class="natal-bulb" cx="680" cy="9" r="2.6" fill="#6bb38a" />
+		<circle class="natal-bulb" cx="760" cy="9" r="2.5" fill="#f0c46c" />
+		<circle class="natal-bulb" cx="840" cy="9" r="2.6" fill="#d45d5d" />
+		<circle class="natal-bulb" cx="915" cy="9" r="2.5" fill="#6bb38a" />
+	</svg>
+</div>
+<?php endif; ?>
 
 <div class="layout">
 	
