@@ -76,6 +76,9 @@
 				<a class="colophon__badge-link" href="https://entreblogs.com.br/" target="_blank" rel="noopener noreferrer">
 					<img class="colophon__badge-img" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/entreblogs-88x31.gif' ) ); ?>" alt="Botão Entreblogs 88x31" width="88" height="31" loading="lazy" decoding="async" />
 				</a>
+				<a class="colophon__badge-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" title="Selo 88x31 do viniciuscodes.com.br">
+					<img class="colophon__badge-img" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/viniciuscodes-88x31.gif' ) ); ?>" alt="Botão viniciuscodes.com.br 88x31" width="88" height="31" loading="lazy" decoding="async" />
+				</a>
 			</section>
 		</div>
 	</div>
