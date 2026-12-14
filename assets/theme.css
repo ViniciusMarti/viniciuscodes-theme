@@ -329,6 +329,10 @@ figure, .wp-block-image {
   margin-inline: 0;
 }
 
+img:is([sizes="auto" i], [sizes^="auto," i]) {
+  contain-intrinsic-size: 3000px 1500px;
+}
+
 figure img, .wp-block-image img {
   border-radius: 2px;
   max-width: 100%;

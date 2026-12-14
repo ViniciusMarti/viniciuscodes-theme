@@ -1270,6 +1270,23 @@ remove_action( 'wp_head', 'wp_enqueue_img_auto_sizes_contain_css_fix', 0 );
 remove_action( 'wp_head', 'wp_print_auto_sizes_contain_css_fix', 1 );
 remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 
+// Desativa sizes="auto" do WP 6.7+/7.x em imagens lazy (evita colapso contain:size e rajada simultanea no 1o acesso).
+add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
+
+// Informa ao navegador a largura real da coluna editorial (.layout max-width: 680px com 1.25rem de padding = 640px).
+add_filter(
+	'wp_calculate_image_sizes',
+	static function ( string $sizes, $size ): string {
+		$width = is_array( $size ) && ! empty( $size[0] ) ? (int) $size[0] : 0;
+		if ( $width > 0 && $width < 640 ) {
+			return sprintf( '(max-width: %1$dpx) 100vw, %1$dpx', $width );
+		}
+		return '(max-width: 680px) calc(100vw - 2.5rem), 640px';
+	},
+	10,
+	2
+);
+
 add_action(
 	'wp_enqueue_scripts',
 	static function () {
