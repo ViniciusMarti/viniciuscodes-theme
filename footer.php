@@ -3,7 +3,7 @@
  * O pé de toda página.
  *
  * Fecha o que o `header.php` abriu (o `div.content__inner`, o `main` e o
- * `div.layout`) e imprime o colofão em 3 colunas (2 de navegação + selo Entreblogs).
+ * `div.layout`) e imprime o colofão em 4 colunas (3 de navegação + selos Lerama e Entreblogs).
  *
  * @package ViniciusCodes
  */
@@ -54,9 +54,12 @@
 			</ul>
 		</nav>
 
-		<section class="colophon__selo colophon__col--selo" aria-label="Selo Entreblogs">
-			<a class="colophon__selo-link" href="https://entreblogs.com.br" target="_blank" rel="noopener noreferrer">
-				<img class="colophon__selo-img" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi0Bbck0NgwO4Lq0vPdvH7Qi8VU72pCgJKgNeqaoBzQBbOGDBAzzkTS0PlRop4L-HhgjGj36W2w0079R704GQabAYigZZmgGf5QexmFN0IqM0uLzmrhyphenhyphenRRMXCFSKJDxDX5ZuRLHtsazL7YKALC3kMAo0t5bQhddiRUrOl_xb6aRojyb8oWIZ-0fU0olmxMJ/s700/GIF%20Selo%202.0.gif" alt="Selo Entreblogs 2.0" width="400" loading="lazy" decoding="async" />
+		<section class="colophon__selo colophon__col--selo" aria-label="Selos da web independente">
+			<a class="colophon__selo-link" href="https://lerama.pcdomanual.com" target="_blank" rel="noopener noreferrer">
+				<img class="colophon__selo-img colophon__selo-img--88x31" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/botao-lerama-88x31.gif' ) ); ?>" alt="Botão Lerama 88x31" width="88" height="31" loading="lazy" decoding="async" />
+			</a>
+			<a class="colophon__selo-link" href="https://entreblogs.com.br/" target="_blank" rel="noopener noreferrer">
+				<img class="colophon__selo-img colophon__selo-img--88x31" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/entreblogs-88x31.gif' ) ); ?>" alt="Botão Entreblogs 88x31" width="88" height="31" loading="lazy" decoding="async" />
 			</a>
 		</section>
 
