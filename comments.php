@@ -157,7 +157,12 @@ if ( post_password_required() ) {
 						var commentEl = document.getElementById('comment');
 
 						if (authorEl && payload.name) authorEl.value = payload.name;
-						if (emailEl && payload.email) emailEl.value = payload.email;
+						if (emailEl && payload.email) {
+							emailEl.value = payload.email;
+							emailEl.setCustomValidity('');
+						}
+						var urlEl = document.getElementById('url');
+						if (urlEl) urlEl.setCustomValidity('');
 						if (consentEl) consentEl.checked = true;
 						if (statusEl) {
 							statusEl.textContent = 'nome e e-mail preenchidos com Google.';
@@ -206,12 +211,19 @@ if ( post_password_required() ) {
 					emailInput.addEventListener('input', clearContactValidity);
 					urlInput.addEventListener('input', clearContactValidity);
 					commentForm.addEventListener('submit', function (event) {
-						var hasEmail = emailInput.value.trim() !== '';
-						var hasUrl = urlInput.value.trim() !== '';
+						var emailVal = emailInput.value.trim();
+						var urlVal = urlInput.value.trim();
+						var hasEmail = emailVal !== '';
+						var hasUrl = urlVal !== '' && urlVal.indexOf('.') !== -1;
 						if (!hasEmail && !hasUrl) {
 							event.preventDefault();
-							emailInput.setCustomValidity('informe pelo menos seu e-mail ou o endereço do seu site/blog.');
-							emailInput.reportValidity();
+							if (urlVal !== '' && urlVal.indexOf('.') === -1) {
+								urlInput.setCustomValidity('informe um endereço de site válido (ex.: seusite.com.br) ou preencha seu e-mail.');
+								urlInput.reportValidity();
+							} else {
+								emailInput.setCustomValidity('informe pelo menos seu e-mail ou o endereço do seu site/blog.');
+								emailInput.reportValidity();
+							}
 						} else {
 							clearContactValidity();
 						}
