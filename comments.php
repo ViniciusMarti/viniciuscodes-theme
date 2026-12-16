@@ -112,11 +112,11 @@ if ( post_password_required() ) {
 							. '<input id="author" name="author" type="text" value="' . esc_attr( $commenter['comment_author'] ?? '' ) . '" size="30" required autocomplete="name" />'
 							. '</div>',
 						'email'   => '<div class="post-comments__field">'
-							. '<label for="email">e-mail <span class="post-comments__hint">(opcional, não será publicado)</span></label>'
+							. '<label for="email">e-mail <span class="post-comments__hint">(não será publicado; informe e-mail ou site)</span></label>'
 							. '<input id="email" name="email" type="email" value="' . esc_attr( $commenter['comment_author_email'] ?? '' ) . '" size="30" autocomplete="email" />'
 							. '</div>',
 						'url'     => '<div class="post-comments__field">'
-							. '<label for="url">seu blog ou site pessoal <span class="post-comments__hint">(opcional)</span></label>'
+							. '<label for="url">seu blog ou site pessoal <span class="post-comments__hint">(informe site ou e-mail)</span></label>'
 							. '<input id="url" name="url" type="text" value="' . esc_attr( $commenter['comment_author_url'] ?? '' ) . '" size="30" placeholder="ex.: viniciuscodes.com.br" autocomplete="url" />'
 							. '</div>',
 						'cookies' => '<div class="post-comments__cookies">'
@@ -193,6 +193,29 @@ if ( post_password_required() ) {
 							clearInterval(timer);
 						}
 					}, 150);
+				}
+
+				var commentForm = document.getElementById('commentform');
+				var emailInput = document.getElementById('email');
+				var urlInput = document.getElementById('url');
+				if (commentForm && emailInput && urlInput) {
+					var clearContactValidity = function () {
+						emailInput.setCustomValidity('');
+						urlInput.setCustomValidity('');
+					};
+					emailInput.addEventListener('input', clearContactValidity);
+					urlInput.addEventListener('input', clearContactValidity);
+					commentForm.addEventListener('submit', function (event) {
+						var hasEmail = emailInput.value.trim() !== '';
+						var hasUrl = urlInput.value.trim() !== '';
+						if (!hasEmail && !hasUrl) {
+							event.preventDefault();
+							emailInput.setCustomValidity('informe pelo menos seu e-mail ou o endereço do seu site/blog.');
+							emailInput.reportValidity();
+						} else {
+							clearContactValidity();
+						}
+					});
 				}
 			})();
 			</script>

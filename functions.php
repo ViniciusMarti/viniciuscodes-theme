@@ -864,7 +864,7 @@ add_filter(
 // Não exigir e-mail obrigatoriamente
 add_filter( 'pre_option_require_name_email', '__return_zero' );
 
-// Normalizar URL do autor (adicionar https:// se o usuário digitou sem protocolo)
+// Normalizar URL do autor e exigir e-mail ou site válido para visitantes não logados
 add_filter(
 	'preprocess_comment',
 	static function ( array $commentdata ): array {
@@ -878,6 +878,37 @@ add_filter(
 			$url = trim( $commentdata['comment_author_url'] );
 			if ( ! preg_match( '#^https?://#i', $url ) ) {
 				$commentdata['comment_author_url'] = 'https://' . $url;
+			} else {
+				$commentdata['comment_author_url'] = $url;
+			}
+		}
+
+		// Para comentários comuns de visitantes não logados, exige ao menos e-mail válido ou site válido
+		$comment_type = isset( $commentdata['comment_type'] ) ? (string) $commentdata['comment_type'] : '';
+		$is_standard  = ( '' === $comment_type || 'comment' === $comment_type );
+		$is_guest     = empty( $commentdata['user_id'] ) && ! is_user_logged_in();
+
+		if ( $is_standard && $is_guest ) {
+			$email     = isset( $commentdata['comment_author_email'] ) ? trim( (string) $commentdata['comment_author_email'] ) : '';
+			$url       = isset( $commentdata['comment_author_url'] ) ? trim( (string) $commentdata['comment_author_url'] ) : '';
+			$has_email = ( '' !== $email && false !== is_email( $email ) );
+
+			$has_url = false;
+			if ( '' !== $url ) {
+				$validated_url = filter_var( $url, FILTER_VALIDATE_URL );
+				$host          = $validated_url ? wp_parse_url( $validated_url, PHP_URL_HOST ) : '';
+				$has_url       = ( ! empty( $host ) && str_contains( $host, '.' ) );
+			}
+
+			if ( ! $has_email && ! $has_url ) {
+				wp_die(
+					'para publicar um comentário, informe pelo menos um e-mail válido ou o endereço do seu site/blog.',
+					'identificação necessária',
+					array(
+						'response'  => 400,
+						'back_link' => true,
+					)
+				);
 			}
 		}
 
