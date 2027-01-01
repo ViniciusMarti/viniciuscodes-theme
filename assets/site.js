@@ -274,6 +274,7 @@
 		var secoesLeituras = raizLeituras.querySelectorAll('[data-reading-section]');
 		var campoBuscaLeituras = raizLeituras.querySelector('[data-reading-search]');
 		var avisoVazioLeituras = raizLeituras.querySelector('[data-reading-empty]');
+		var statusLeituras = raizLeituras.querySelector('[data-reading-status]');
 		var filtroAtivo = 'todos';
 
 		var normalizarTexto = function (str) {
@@ -319,6 +320,12 @@
 			if (avisoVazioLeituras) {
 				avisoVazioLeituras.hidden = totalVisiveis > 0;
 			}
+
+			if (statusLeituras) {
+				statusLeituras.textContent = totalVisiveis > 0
+					? totalVisiveis + (totalVisiveis === 1 ? ' livro exibido.' : ' livros exibidos.')
+					: 'Nenhum livro encontrado com esse filtro ou termo de busca.';
+			}
 		};
 
 		abasLeituras.forEach(function (aba) {
@@ -327,7 +334,7 @@
 				abasLeituras.forEach(function (outra) {
 					var ativa = outra === aba;
 					outra.classList.toggle('is-active', ativa);
-					outra.setAttribute('aria-selected', ativa ? 'true' : 'false');
+					outra.setAttribute('aria-pressed', ativa ? 'true' : 'false');
 				});
 				aplicarFiltrosLeituras();
 			});

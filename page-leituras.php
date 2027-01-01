@@ -181,24 +181,24 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 	</header>
 
 	<div class="readings-controls" aria-label="Filtros e busca da estante">
-		<div class="readings-tabs" role="tablist" aria-label="Filtrar livros por status">
-			<button type="button" class="readings-tab is-active" role="tab" aria-selected="true" data-reading-filter="todos">
+		<div class="readings-tabs" role="group" aria-label="Filtrar livros por status">
+			<button type="button" class="readings-tab is-active" aria-pressed="true" data-reading-filter="todos">
 				<span>todos</span>
 				<span class="readings-tab__count"><?php echo (int) $vc_total_livros; ?></span>
 			</button>
-			<button type="button" class="readings-tab" role="tab" aria-selected="false" data-reading-filter="lendo">
+			<button type="button" class="readings-tab" aria-pressed="false" data-reading-filter="lendo">
 				<span>lendo agora</span>
 				<span class="readings-tab__count"><?php echo (int) $vc_total_lendo; ?></span>
 			</button>
-			<button type="button" class="readings-tab" role="tab" aria-selected="false" data-reading-filter="concluido">
+			<button type="button" class="readings-tab" aria-pressed="false" data-reading-filter="concluido">
 				<span>concluídos</span>
 				<span class="readings-tab__count"><?php echo (int) $vc_total_concluidos; ?></span>
 			</button>
-			<button type="button" class="readings-tab" role="tab" aria-selected="false" data-reading-filter="abandonado">
+			<button type="button" class="readings-tab" aria-pressed="false" data-reading-filter="abandonado">
 				<span>abandonados</span>
 				<span class="readings-tab__count"><?php echo (int) $vc_total_abandonados; ?></span>
 			</button>
-			<button type="button" class="readings-tab" role="tab" aria-selected="false" data-reading-filter="estante">
+			<button type="button" class="readings-tab" aria-pressed="false" data-reading-filter="estante">
 				<span>na estante</span>
 				<span class="readings-tab__count"><?php echo (int) $vc_total_estante; ?></span>
 			</button>
@@ -209,6 +209,8 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 			<input type="search" class="readings-search__input" placeholder="buscar por título ou autor…" aria-label="Buscar livro por título ou autor" data-reading-search>
 		</div>
 	</div>
+
+	<p class="sr-only" role="status" aria-live="polite" data-reading-status></p>
 
 	<?php if ( ! empty( $vc_lendo ) ) : ?>
 		<section class="readings-section" data-reading-section="lendo" aria-labelledby="heading-lendo">
