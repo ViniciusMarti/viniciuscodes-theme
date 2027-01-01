@@ -393,14 +393,15 @@ function vc_imagem_social( int $post_id = 0 ): string {
 
 /**
  * Garante compatibilidade universal de og:image/twitter:image convertendo .avif
- * para uma cópia JPEG leve em cache (uploads/og-cache/), pois WhatsApp, LinkedIn
- * e diversos crawlers sociais não renderizam AVIF em cartões Open Graph.
+ * e .webp para uma cópia JPEG leve em cache (uploads/og-cache/), pois WhatsApp,
+ * LinkedIn e diversos crawlers sociais não renderizam AVIF/WebP em cartões Open Graph.
  */
 function vc_garantir_imagem_social_jpg( string $url ): string {
-	if ( '' === $url || ! preg_match( '/\.avif(\?.*)?$/i', $url ) ) {
+	if ( '' === $url || ! preg_match( '/\.(avif|webp)(\?.*)?$/i', $url, $ext_match ) ) {
 		return $url;
 	}
 
+	$ext     = strtolower( $ext_match[1] );
 	$uploads = wp_upload_dir();
 	if ( empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) || ! str_starts_with( $url, (string) $uploads['baseurl'] ) ) {
 		return vc_og_default_url();
@@ -408,7 +409,8 @@ function vc_garantir_imagem_social_jpg( string $url ): string {
 
 	$rel     = strtok( substr( $url, strlen( (string) $uploads['baseurl'] ) ), '?' );
 	$src_abs = (string) $uploads['basedir'] . $rel;
-	if ( ! file_exists( $src_abs ) || ! function_exists( 'imagecreatefromavif' ) || ! function_exists( 'imagejpeg' ) ) {
+	$loader  = ( 'webp' === $ext ) ? 'imagecreatefromwebp' : 'imagecreatefromavif';
+	if ( ! file_exists( $src_abs ) || ! function_exists( $loader ) || ! function_exists( 'imagejpeg' ) ) {
 		return vc_og_default_url();
 	}
 
@@ -422,12 +424,31 @@ function vc_garantir_imagem_social_jpg( string $url ): string {
 	$dst_url = (string) $uploads['baseurl'] . '/og-cache/' . $hash . '.jpg';
 
 	if ( ! file_exists( $dst_abs ) ) {
-		$im = @imagecreatefromavif( $src_abs );
+		$im = @$loader( $src_abs );
 		if ( ! $im ) {
 			return vc_og_default_url();
 		}
-		@imagejpeg( $im, $dst_abs, 82 );
-		imagedestroy( $im );
+
+		$w = imagesx( $im );
+		$h = imagesy( $im );
+		if ( $w > 0 && $h > 0 && function_exists( 'imagecreatetruecolor' ) ) {
+			$bg = imagecreatetruecolor( $w, $h );
+			if ( $bg ) {
+				$white = imagecolorallocate( $bg, 255, 255, 255 );
+				imagefill( $bg, 0, 0, $white );
+				imagealphablending( $bg, true );
+				imagecopy( $bg, $im, 0, 0, 0, 0, $w, $h );
+				@imagejpeg( $bg, $dst_abs, 88 );
+				imagedestroy( $bg );
+				imagedestroy( $im );
+			} else {
+				@imagejpeg( $im, $dst_abs, 88 );
+				imagedestroy( $im );
+			}
+		} else {
+			@imagejpeg( $im, $dst_abs, 88 );
+			imagedestroy( $im );
+		}
 	}
 
 	return ( file_exists( $dst_abs ) && filesize( $dst_abs ) > 0 )
@@ -1294,6 +1315,44 @@ add_filter(
 	},
 	10,
 	2
+);
+
+// Política de uploads e otimização de imagens (WebP q=92, JPEG q=88, teto 2000px, sem 1536x1536/2048x2048).
+add_filter(
+	'big_image_size_threshold',
+	static fn(): int => 2000
+);
+
+add_filter(
+	'intermediate_image_sizes_advanced',
+	static function ( array $sizes ): array {
+		unset( $sizes['1536x1536'], $sizes['2048x2048'] );
+		return $sizes;
+	}
+);
+
+add_filter(
+	'wp_editor_set_quality',
+	static function ( int $quality, string $mime_type ): int {
+		if ( 'image/webp' === $mime_type ) {
+			return 92;
+		}
+		if ( 'image/jpeg' === $mime_type ) {
+			return 88;
+		}
+		return $quality;
+	},
+	10,
+	2
+);
+
+add_filter(
+	'image_editor_output_format',
+	static function ( array $formats ): array {
+		$formats['image/jpeg'] = 'image/webp';
+		$formats['image/png']  = 'image/webp';
+		return $formats;
+	}
 );
 
 add_action(
