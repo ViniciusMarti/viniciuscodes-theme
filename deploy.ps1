@@ -423,7 +423,7 @@ with tarfile.open(out_tar, 'w:gz') as tf:
         $wpCmd = "wp --path=$wpPath cache flush"
     }
 
-    $remoteScript = "umask 022 && tar -xzf /tmp/vc-theme-deploy.tar.gz -C $themePath && rm -f /tmp/vc-theme-deploy.tar.gz && find $themePath -type d -exec chmod 755 {} + && find $themePath -type f -exec chmod 644 {} + && $wpCmd && wp --path=$wpPath eval `"if (class_exists('VC_Cloudflare_Auto_Purge')) { VC_Cloudflare_Auto_Purge::queue_purge_all(); VC_Cloudflare_Auto_Purge::dispatch(); echo 'Cloudflare purged'; }`""
+    $remoteScript = "umask 022 && tar -xzf /tmp/vc-theme-deploy.tar.gz -C $themePath && rm -f /tmp/vc-theme-deploy.tar.gz && find $themePath -type d -exec chmod 755 {} + && find $themePath -type f -exec chmod 644 {} + && $wpCmd && wp --path=$wpPath eval 'if (class_exists(VC_Cloudflare_Auto_Purge::class)) { VC_Cloudflare_Auto_Purge::queue_purge_all(); VC_Cloudflare_Auto_Purge::dispatch(); echo PHP_EOL; }'"
     ssh -o BatchMode=yes -o ConnectTimeout=15 hostinger $remoteScript
     if ($LASTEXITCODE -ne 0) { throw "Falha na execucao remota (SSH)." }
 
