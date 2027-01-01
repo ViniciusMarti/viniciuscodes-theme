@@ -87,6 +87,10 @@
 			}
 			menuToggle.setAttribute('aria-expanded', 'true');
 			menuToggle.setAttribute('aria-label', 'fechar menu');
+			var primeiroLink = mobileNav.querySelector('a');
+			if (primeiroLink) {
+				primeiroLink.focus();
+			}
 		};
 
 		menuToggle.addEventListener('click', function () {
@@ -122,13 +126,25 @@
 		});
 	}
 
-	/* ------------------------------------------- fechar dropdown "mais" fora */
+	/* ------------------------------------------- fechar dropdown "mais" fora e via Escape */
 	document.addEventListener('click', function (ev) {
 		document.querySelectorAll('details.topics-dropdown-details[open]').forEach(function (det) {
 			if (!det.contains(ev.target)) {
 				det.removeAttribute('open');
 			}
 		});
+	});
+
+	document.addEventListener('keydown', function (ev) {
+		if (ev.key === 'Escape') {
+			document.querySelectorAll('details.topics-dropdown-details[open]').forEach(function (det) {
+				det.removeAttribute('open');
+				var summary = det.querySelector('summary');
+				if (summary) {
+					summary.focus();
+				}
+			});
+		}
 	});
 
 	/* ---------------------------- barra de temas Priority+ (mais so sem espaco) */
