@@ -960,7 +960,7 @@ a {
 
 .topics-bar > div,
 .topics-bar__inner {
-  max-width: 1200px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 5px 20px;
   display: flex;
@@ -2817,17 +2817,16 @@ a:focus:not(:focus-visible) {
 }
 
 @media (max-width: 680px) {
-  .substack-feed--imagens .substack-feed__item--com-imagem {
-    display: flex;
-    flex-direction: column;
+  .substack-feed--imagens .substack-feed__item--com-imagem:not(.substack-feed__item--destaque) {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    column-gap: 0.9rem;
+    align-items: start;
   }
 
-  .substack-feed--imagens .substack-feed__item--com-imagem .substack-feed__imagem {
-    order: -1;
-    width: 100%;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    margin-bottom: 1rem;
+  .substack-feed--imagens .substack-feed__item--com-imagem:not(.substack-feed__item--destaque) .substack-feed__imagem {
+    width: 84px;
+    height: 84px;
+    min-height: 84px;
   }
 }
 
