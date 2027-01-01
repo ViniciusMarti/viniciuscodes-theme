@@ -1594,6 +1594,11 @@ a:focus:not(:focus-visible) {
   outline: none;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* ---------- blogroll (/blogroll/) ---------- */
 
 .blogroll-list {
@@ -2916,7 +2921,17 @@ a:focus:not(:focus-visible) {
 }
 
 .readings-search__input:focus {
+  border-color: var(--color-accent);
+  background: var(--color-bg);
+}
+
+.readings-search__input:focus:not(:focus-visible) {
   outline: none;
+}
+
+.readings-search__input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
   border-color: var(--color-accent);
   background: var(--color-bg);
 }
@@ -3264,7 +3279,18 @@ a:focus:not(:focus-visible) {
 
 .vc-contact-form__field input:focus,
 .vc-contact-form__field textarea:focus {
+  border-color: var(--color-accent);
+}
+
+.vc-contact-form__field input:focus:not(:focus-visible),
+.vc-contact-form__field textarea:focus:not(:focus-visible) {
   outline: none;
+}
+
+.vc-contact-form__field input:focus-visible,
+.vc-contact-form__field textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
   border-color: var(--color-accent);
 }
 
@@ -3673,6 +3699,11 @@ a:focus:not(:focus-visible) {
   border-color: var(--color-accent);
   color: var(--color-accent);
   background-color: var(--color-bg);
+}
+
+.compartilhe__botao:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
 .compartilhe__icone--check {
