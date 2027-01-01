@@ -375,12 +375,41 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Erro de sintaxe em assets/site.min.js." }
     }
 
-    # 1. Empacotar tema (sem .git, deploy.ps1, docs, logs) e enviar via SCP para evitar janela de permissão 403/404
+    # 1. Empacotar tema via Python tarfile (evita travamento do tar.exe no Google Drive e exclui .git/deploy.ps1/docs/logs)
     Write-Host "Empacotando e enviando tema para a Hostinger..." -ForegroundColor Cyan
-    tar.exe -czf $tmpArchive --exclude=.git --exclude=deploy.ps1 --exclude=COMO-USAR-O-GIT.md --exclude=error_log --exclude=*.log .
-    if ($LASTEXITCODE -ne 0) { throw "Falha ao criar arquivo tar.gz." }
+    $packPy = @'
+import os, sys, tarfile
 
-    scp $tmpArchive hostinger:/tmp/vc-theme-deploy.tar.gz
+root, out_tar = sys.argv[1], sys.argv[2]
+exclude_dirs = {'.git', 'node_modules', 'vendor'}
+exclude_files = {'deploy.ps1', 'COMO-USAR-O-GIT.md', 'error_log', '.DS_Store', 'Thumbs.db'}
+
+with tarfile.open(out_tar, 'w:gz') as tf:
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in exclude_dirs]
+        rel_dir = os.path.relpath(dirpath, root)
+        if rel_dir != '.':
+            ti = tf.gettarinfo(dirpath, arcname=rel_dir.replace('\\', '/'))
+            ti.mode = 0o755
+            tf.addfile(ti)
+        for fn in filenames:
+            if fn in exclude_files or fn.endswith('.log'):
+                continue
+            full = os.path.join(dirpath, fn)
+            rel = os.path.relpath(full, root).replace('\\', '/')
+            ti = tf.gettarinfo(full, arcname=rel)
+            ti.mode = 0o644
+            with open(full, 'rb') as f:
+                tf.addfile(ti, f)
+'@
+    $tmpPackPy = [System.IO.Path]::GetTempFileName() + '.py'
+    [System.IO.File]::WriteAllText($tmpPackPy, $packPy, [System.Text.UTF8Encoding]::new($false))
+    python $tmpPackPy $themeRoot $tmpArchive
+    $packExit = $LASTEXITCODE
+    Remove-Item -Path $tmpPackPy -Force -ErrorAction SilentlyContinue
+    if ($packExit -ne 0) { throw "Falha ao criar arquivo tar.gz (exit $packExit)." }
+
+    scp -o BatchMode=yes -o ConnectTimeout=15 $tmpArchive hostinger:/tmp/vc-theme-deploy.tar.gz
     if ($LASTEXITCODE -ne 0) { throw "Falha no envio SCP." }
 
     # 2. Extrair com umask 022, garantir 755/644, limpar cache WP e purgar Cloudflare
@@ -395,7 +424,7 @@ try {
     }
 
     $remoteScript = "umask 022 && tar -xzf /tmp/vc-theme-deploy.tar.gz -C $themePath && rm -f /tmp/vc-theme-deploy.tar.gz && find $themePath -type d -exec chmod 755 {} + && find $themePath -type f -exec chmod 644 {} + && $wpCmd && wp --path=$wpPath eval `"if (class_exists('VC_Cloudflare_Auto_Purge')) { VC_Cloudflare_Auto_Purge::queue_purge_all(); VC_Cloudflare_Auto_Purge::dispatch(); echo 'Cloudflare purged'; }`""
-    ssh hostinger $remoteScript
+    ssh -o BatchMode=yes -o ConnectTimeout=15 hostinger $remoteScript
     if ($LASTEXITCODE -ne 0) { throw "Falha na execucao remota (SSH)." }
 
     Write-Host "Deploy concluido com sucesso!" -ForegroundColor Green
