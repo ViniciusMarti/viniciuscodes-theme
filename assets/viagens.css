@@ -27,7 +27,7 @@
 .travel-year-title {
   font-family: 'Atkinson Hyperlegible Next', -apple-system, sans-serif;
   font-size: var(--text-xl);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text);
   letter-spacing: -0.02em;
 }
@@ -92,7 +92,7 @@
 }
 
 .travel-timeline__date {
-  font-family: 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: var(--text-sm);
   color: var(--color-meta);
   min-width: 70px;

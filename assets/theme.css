@@ -136,7 +136,7 @@ html, body {
 }
 
 .substack-feed__meta {
-  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-family: 'Atkinson Hyperlegible Next', -apple-system, sans-serif;
   font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
@@ -160,7 +160,7 @@ html, body {
 }
 
 .substack-feed__title {
-  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-family: 'Atkinson Hyperlegible Next', -apple-system, sans-serif;
   font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.25;
@@ -180,7 +180,7 @@ html, body {
 }
 
 .substack-feed__excerpt {
-  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-family: 'Atkinson Hyperlegible Next', -apple-system, sans-serif;
   font-size: var(--text-sm);
   line-height: 1.55;
   color: var(--color-meta);
@@ -2590,7 +2590,7 @@ main#conteudo:focus {
   margin: 0;
   font-family: 'Atkinson Hyperlegible Next', -apple-system, sans-serif;
   font-size: var(--text-2xl);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.025em;
   color: var(--color-text);
