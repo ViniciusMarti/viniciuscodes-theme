@@ -24,6 +24,13 @@ while ( have_posts() ) :
 		</header>
 
 		<div class="prose"><?php the_content(); ?></div>
+
+		<?php if ( in_array( $vc_slug, array( 'ia', 'colofao' ), true ) ) : ?>
+			<aside class="vc-not-by-ai" aria-label="Selo de conteúdo escrito por humano">
+				<img class="vc-not-by-ai__img vc-not-by-ai__img--light" src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/not-by-ai-black.svg' ) ); ?>" alt="Written by a Human, Not by AI" width="131" height="42" loading="lazy" decoding="async" />
+				<img class="vc-not-by-ai__img vc-not-by-ai__img--dark" src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/not-by-ai-white.svg' ) ); ?>" alt="Written by a Human, Not by AI" width="131" height="42" loading="lazy" decoding="async" />
+			</aside>
+		<?php endif; ?>
 	</article>
 	<?php
 endwhile;

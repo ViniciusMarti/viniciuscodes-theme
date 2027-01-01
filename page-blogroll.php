@@ -64,15 +64,15 @@ $vc_canais_youtube = array(
 		$vc_opml_qtd = function_exists( 'vc_blogroll_feeds_opml' ) ? count( vc_blogroll_feeds_opml() ) : 0;
 		if ( $vc_opml_qtd > 0 ) :
 			?>
-			<div class="vc-contact-form__actions">
+			<div class="blogroll-opml">
 				<a
-					class="vc-contact-form__submit"
+					class="vc-btn"
 					href="<?php echo esc_url( home_url( '/blogroll.opml?download=1' ) ); ?>"
 					download="viniciuscodes-blogroll.opml"
 				>
 					baixar OPML (<?php echo esc_html( (string) $vc_opml_qtd ); ?> feeds)
 				</a>
-				<span class="vc-contact-form__privacy">importe todos no seu leitor de RSS em um clique.</span>
+				<span class="blogroll-opml__hint">importe todos no seu leitor de RSS em um clique.</span>
 			</div>
 		<?php endif; ?>
 	</header>
@@ -82,6 +82,7 @@ $vc_canais_youtube = array(
 			<?php
 			$vc_fav_arquivo = $vc_item['favicon'] ?? ( $vc_item['dominio'] . '.png' );
 			$vc_favicon_src = get_theme_file_uri( "assets/favicons/{$vc_fav_arquivo}" );
+			$vc_nota        = trim( (string) ( $vc_item['nota'] ?? '' ) );
 			?>
 			<li class="blogroll-item">
 				<a href="<?php echo esc_url( $vc_item['url'] ); ?>" class="blogroll-item__link" target="_blank" rel="noopener noreferrer">
@@ -89,6 +90,9 @@ $vc_canais_youtube = array(
 					<span class="blogroll-item__nome"><?php echo esc_html( $vc_item['nome'] ); ?></span>
 					<span class="blogroll-item__dominio" aria-hidden="true"><?php echo esc_html( $vc_item['dominio'] ); ?></span>
 				</a>
+				<?php if ( '' !== $vc_nota ) : ?>
+					<p class="blogroll-item__nota"><?php echo esc_html( $vc_nota ); ?></p>
+				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>
 	</ul>
@@ -103,6 +107,7 @@ $vc_canais_youtube = array(
 			<?php
 			$vc_yt_fav_arquivo = $vc_canal['favicon'] ?? ( 'yt-' . strtolower( ltrim( $vc_canal['handle'], '@' ) ) . '.jpg' );
 			$vc_yt_favicon_src = get_theme_file_uri( "assets/favicons/{$vc_yt_fav_arquivo}" );
+			$vc_yt_nota        = trim( (string) ( $vc_canal['nota'] ?? '' ) );
 			?>
 			<li class="blogroll-item">
 				<a href="<?php echo esc_url( $vc_canal['url'] ); ?>" class="blogroll-item__link" target="_blank" rel="noopener noreferrer">
@@ -110,6 +115,9 @@ $vc_canais_youtube = array(
 					<span class="blogroll-item__nome"><?php echo esc_html( $vc_canal['nome'] ); ?></span>
 					<span class="blogroll-item__dominio" aria-hidden="true"><?php echo esc_html( $vc_canal['handle'] ); ?></span>
 				</a>
+				<?php if ( '' !== $vc_yt_nota ) : ?>
+					<p class="blogroll-item__nota"><?php echo esc_html( $vc_yt_nota ); ?></p>
+				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>
 	</ul>
