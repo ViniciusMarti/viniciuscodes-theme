@@ -47,9 +47,9 @@ while ( have_posts() ) :
 
 			<?php if ( $vc_temas ) : ?>
 				<div class="article__end-themes" aria-label="temas deste texto">
-					<h3 class="article__end-themes-title">
+					<h2 class="article__end-themes-title">
 						<span>temas deste texto</span>
-					</h3>
+					</h2>
 					<div class="article__end-themes-list">
 						<?php foreach ( $vc_temas as $vc_tema ) : ?>
 							<a class="article__end-theme-link p-category" href="<?php echo esc_url( '/tema/' . $vc_tema['slug'] . '/' ); ?>">
@@ -84,10 +84,10 @@ while ( have_posts() ) :
 				<section class="post-connections" aria-label="conexões deste texto">
 					<?php if ( ! empty( $vc_citados ) ) : ?>
 						<div class="post-connections__group">
-							<h3 class="post-connections__title">
+							<h2 class="post-connections__title">
 								<span class="meta-icon" aria-hidden="true"><?php echo vc_icone( 'arrow-up-right', 15 ); ?></span>
 								<span>textos citados neste texto</span>
-							</h3>
+							</h2>
 							<ul class="post-connections__list">
 								<?php foreach ( $vc_citados as $vc_link ) : ?>
 									<li><a href="<?php echo esc_url( $vc_link['url'] ); ?>"><?php echo esc_html( mb_strtolower( (string) $vc_link['title'], 'UTF-8' ) ); ?></a></li>
@@ -98,10 +98,10 @@ while ( have_posts() ) :
 
 					<?php if ( ! empty( $vc_backlinks ) ) : ?>
 						<div class="post-connections__group">
-							<h3 class="post-connections__title">
+							<h2 class="post-connections__title">
 								<span class="meta-icon" aria-hidden="true"><?php echo vc_icone( 'link', 15 ); ?></span>
 								<span>textos que citam este texto</span>
-							</h3>
+							</h2>
 							<ul class="post-connections__list">
 								<?php foreach ( $vc_backlinks as $vc_bl ) : ?>
 									<li><a href="<?php echo esc_url( $vc_bl['url'] ); ?>"><?php echo esc_html( mb_strtolower( (string) $vc_bl['title'], 'UTF-8' ) ); ?></a></li>
