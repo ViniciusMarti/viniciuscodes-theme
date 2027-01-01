@@ -54,6 +54,7 @@ if ( $vc_termo instanceof WP_Term ) {
 }
 ?>
 <header class="term-header">
+	<p class="term-header__kind"><?php echo esc_html( $vc_tipo ); ?></p>
 	<h1 class="term-header__name">
 		<?php if ( $vc_termo instanceof WP_Term ) : ?>
 			<?php echo esc_html( mb_strtolower( (string) $vc_termo->name, 'UTF-8' ) ); ?>

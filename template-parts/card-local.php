@@ -2,22 +2,18 @@
 /**
  * O cartão que fecha uma avaliação de lugar: onde fica, o nome, a nota e o mapa.
  *
- * IRMÃO DO `card-livro.php`, E DE PROPÓSITO COM AS MESMAS CLASSES
- * ---------------------------------------------------------------
- * `book-review__*` é o nome do módulo de avaliação do site, e o cartão do livro
- * é quem o estreou. Repetir as classes aqui é o ponto: quem lê o CSS encontra um
- * módulo só, e uma mudança de desenho vale para as duas avaliações. O que muda
- * entre elas é o conteúdo — o livro tem capa, autor, formato e o aviso de
- * afiliado; o lugar tem onde fica e um mapa, e não tem nada a declarar.
+ * REÚSO DE CLASSES `book-review__*`
+ * --------------------------------
+ * `book-review__*` é o nome do módulo de avaliação do site. Reutilizar essas
+ * classes mantém o CSS unificado para avaliações de lugares (onde fica e mapa).
  *
  * SEM CAPA, e por isso o `--sem-capa` no corpo: a foto do lugar já está no
  * texto, logo acima, com a legenda dela. Repetir a mesma foto dentro do cartão
- * seria dizer duas vezes a mesma coisa, e o desenho do livro (capa de 160px à
- * esquerda, texto à direita) não tem o que fazer na primeira coluna sem ela.
+ * seria dizer duas vezes a mesma coisa.
  *
- * DESENHADO PELO LAYOUT, NÃO ESCRITO NO CORPO DO TEXTO — pela mesma razão do
- * cartão do livro: o dado vive no campo `_vinicius_local` do texto, e não em
- * parágrafos com marcação à mão, que quebram na primeira edição pelo painel.
+ * DESENHADO PELO LAYOUT, NÃO ESCRITO NO CORPO DO TEXTO: o dado vive no campo
+ * `_vinicius_local` do texto, e não em parágrafos com marcação à mão, que
+ * quebram na primeira edição pelo painel.
  *
  * A nota é escrita em texto ao lado das estrelas (`5 de 5 estrelas`) e as
  * estrelas são `aria-hidden`: "★★★★★" é ruído para quem usa leitor de tela.
@@ -39,7 +35,7 @@ $vc_estrelas = ( null === $vc_nota )
 	? null
 	: str_repeat( '★', $vc_nota ) . str_repeat( '☆', 5 - $vc_nota );
 
-$vc_atributos = sprintf( 'href="%s" rel="noopener noreferrer"', esc_url( $vc_link ) );
+$vc_atributos = '' !== $vc_link ? sprintf( 'href="%s" rel="noopener noreferrer"', esc_url( $vc_link ) ) : '';
 ?>
 <aside class="book-review" aria-labelledby="avaliacao-titulo">
 	<p class="book-review__kicker"><?php echo esc_html( (string) ( $vc_local['onde'] ?? 'avaliação do local' ) ); ?></p>
@@ -47,7 +43,11 @@ $vc_atributos = sprintf( 'href="%s" rel="noopener noreferrer"', esc_url( $vc_lin
 	<div class="book-review__body book-review__body--sem-capa">
 		<div class="book-review__text">
 			<h2 class="book-review__title" id="avaliacao-titulo">
-				<a <?php echo $vc_atributos; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- montado acima com esc_url. ?>><?php echo esc_html( (string) $vc_local['nome'] ); ?></a>
+				<?php if ( '' !== $vc_atributos ) : ?>
+					<a <?php echo $vc_atributos; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- montado acima com esc_url. ?>><?php echo esc_html( (string) $vc_local['nome'] ); ?></a>
+				<?php else : ?>
+					<?php echo esc_html( (string) $vc_local['nome'] ); ?>
+				<?php endif; ?>
 			</h2>
 
 			<?php if ( ! empty( $vc_local['endereco'] ) ) : ?>

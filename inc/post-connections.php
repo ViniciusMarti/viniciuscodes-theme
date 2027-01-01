@@ -5,6 +5,10 @@
  * @package ViniciusCodes
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Extrai todos os links internos do conteúdo de um post apontando para outros posts do site.
  *
@@ -50,7 +54,7 @@ function vc_get_outbound_internal_links( int $post_id ): array {
 			continue;
 		}
 
-		// Confirma se é post ou página publicado
+		// Confirma se é um post publicado
 		$post_type = get_post_type( $destino_id );
 		if ( 'post' !== $post_type ) {
 			continue;
@@ -87,11 +91,14 @@ function vc_get_backlinks( int $post_id ): array {
 	// Valida se os posts de origem ainda estão publicados
 	$validos = array();
 	foreach ( $meta as $bl ) {
-		if ( ! empty( $bl['id'] ) && 'publish' === get_post_status( (int) $bl['id'] ) ) {
+		$origem_id = isset( $bl['id'] ) ? (int) $bl['id'] : 0;
+		if ( $origem_id > 0 && 'publish' === get_post_status( $origem_id ) ) {
+			$titulo    = (string) get_the_title( $origem_id );
+			$url       = (string) get_permalink( $origem_id );
 			$validos[] = array(
-				'id'    => (int) $bl['id'],
-				'title' => (string) get_the_title( (int) $bl['id'] ),
-				'url'   => (string) get_permalink( (int) $bl['id'] ),
+				'id'    => $origem_id,
+				'title' => '' !== $titulo ? $titulo : (string) ( $bl['title'] ?? '' ),
+				'url'   => '' !== $url ? $url : (string) ( $bl['url'] ?? '' ),
 			);
 		}
 	}

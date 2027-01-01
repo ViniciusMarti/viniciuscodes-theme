@@ -9,8 +9,8 @@
  * que tinha errado, e o erro de digitação passaria por acerto.
  *
  * Aqui o visitante recebe três coisas, nesta ordem: o que aconteceu, o endereço
- * que ele pediu, e por onde continuar. O caminho principal é `/posts/`, a lista
- * de todos os textos — é a saída mais próxima do que quem chegou aqui procurava.
+ * que ele pediu, e por onde continuar. O caminho principal é o início (`/`),
+ * com os textos recentes e os temas na barra lateral.
  *
  * O TÍTULO NÃO TEM TARJA. Havia um `<p class="article__meta">erro 404</p>` em
  * cima do `<h1>`, e ele saiu. "Erro 404" é o nome do erro no código, não o nome

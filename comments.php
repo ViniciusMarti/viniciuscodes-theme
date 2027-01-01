@@ -64,7 +64,7 @@ if ( post_password_required() ) {
 										<strong class="post-comment__author"><?php comment_author_link(); ?></strong>
 										<span class="post-comment__dot" aria-hidden="true">·</span>
 										<time class="post-comment__date" datetime="<?php comment_time( 'c' ); ?>">
-											<?php comment_date( 'd \d\e F \d\e Y' ); ?>
+											<?php echo esc_html( vc_data_comentario_longa( (int) $comment->comment_ID ) ); ?>
 										</time>
 									</header>
 

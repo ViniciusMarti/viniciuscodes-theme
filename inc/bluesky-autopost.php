@@ -168,9 +168,16 @@ function vc_bluesky_montar_texto_e_facets( string $titulo, string $resumo, array
 		$texto .= $sep_tags;
 	}
 
-	// Se ainda exceder 300 chars, corta o texto preservando as tags.
+	// Se ainda exceder 300 chars, remove hashtags do final antes de truncar para não cortar uma #tag pela metade.
 	if ( mb_strlen( $texto, 'UTF-8' ) > 300 ) {
-		$texto = mb_substr( $texto, 0, 299, 'UTF-8' ) . '…';
+		while ( mb_strlen( $texto, 'UTF-8' ) > 300 && preg_match( '/\s+#[\p{L}\p{N}_]+$/u', $texto ) ) {
+			$texto = (string) preg_replace( '/\s+#[\p{L}\p{N}_]+$/u', '', $texto );
+		}
+		if ( mb_strlen( $texto, 'UTF-8' ) > 300 ) {
+			$corte = mb_substr( $texto, 0, 299, 'UTF-8' );
+			$corte = (string) preg_replace( '/\s+\S*$/u', '', $corte );
+			$texto = rtrim( $corte, '.,;: ' ) . '…';
+		}
 	}
 
 	// Gera facets em byte offsets UTF-8 para cada #Hashtag.
@@ -200,6 +207,145 @@ function vc_bluesky_montar_texto_e_facets( string $titulo, string $resumo, array
 		'text'   => $texto,
 		'facets' => $facets,
 	);
+}
+
+/**
+ * Retorna os pools de hashtags ativas no Bluesky por tema (validadas via API ATProto).
+ *
+ * @return array<string, array<int, string>>
+ */
+function vc_bluesky_pools_hashtags(): array {
+	return array(
+		'web'           => array( 'IndieWeb', 'SmallWeb', 'RSS', 'blog', 'blogs', 'blogging', 'wordpress', 'web', 'internet', 'openweb', 'fediverse', 'bluesky', 'atproto', 'substack', 'writing', 'escrita', 'site', 'webdesign', 'html' ),
+		'tech'          => array( 'Tecnologia', 'BolhaDev', 'tech', 'IA', 'ai', 'datascience', 'python', 'webdev', 'opensource', 'selfhosted', 'linux', 'privacidade', 'privacy', 'software', 'coding', 'programming', 'dev', 'Dados' ),
+		'livros'        => array( 'Livros', 'Leitura', 'Literatura', 'booksky', 'books', 'reading', 'bookstagram', 'autor', 'autores', 'biblioteca', 'resenha', 'livro', 'ebooks', 'kindle' ),
+		'cinema'        => array( 'Filmes', 'Cinema', 'filmsky', 'movies', 'Cultura', 'teatro', 'musica', 'series', 'arte', 'movie', 'film', 'streaming', 'show', 'tv', 'popculture', 'review', 'trilhasonora' ),
+		'autismo'       => array( 'Autismo', 'TDAH', 'AuDHD', 'autista', 'adhd', 'autism', 'neurodivergent', 'saudemental', 'mentalhealth', 'psicologia', 'terapia', 'neurodiversity', 'actuallyautistic', 'saude', 'bemestar', 'autocuidado' ),
+		'viagens'       => array( 'viagem', 'Turismo', 'travel', 'Curitiba', 'brasil', 'canada', 'chile', 'ferias', 'trip', 'viajar', 'natureza', 'aeroporto', 'inverno' ),
+		'comida'        => array( 'Cafe', 'coffee', 'Gastronomia', 'comida', 'receitas', 'food', 'foodsky', 'restaurante', 'sobremesa', 'cozinha', 'pizza', 'coffeetime' ),
+		'treino'        => array( 'treino', 'corrida', 'ciclismo', 'fitness', 'strava', 'bike', 'academia', 'esporte', 'running', 'cycling', 'saude', 'exercicio', 'correr', 'bemestar', 'dieta' ),
+		'financas'      => array( 'Dinheiro', 'financas', 'economia', 'dicas', 'trabalho', 'minimalismo', 'organizacao', 'empreendedorismo' ),
+		'produtividade' => array( 'homeoffice', 'setup', 'notion', 'Produtividade', 'trabalho', 'organizacao', 'minimalismo', 'dicas', 'Tecnologia' ),
+		'marketing'     => array( 'MarketingDigital', 'seo', 'Tecnologia', 'trabalho', 'empreendedorismo', 'dicas', 'internet', 'blog' ),
+		'cotidiano'     => array( 'Cotidiano', 'Curitiba', 'bemestar', 'saude', 'dicas', 'minimalismo', 'escrita', 'IndieWeb', 'Cultura', 'Cafe' ),
+	);
+}
+
+/**
+ * Seleciona 3 hashtags ativas no Bluesky combinando sinais do título e sorteio
+ * randômico no pool temático correspondente (evita repetição mecânica).
+ *
+ * @param int $post_id ID do post.
+ * @return array<int, string> Lista de hashtags sem o prefixo #.
+ */
+function vc_bluesky_hashtags_do_post( int $post_id ): array {
+	$titulo = mb_strtolower(
+		html_entity_decode( wp_strip_all_tags( (string) get_the_title( $post_id ) ), ENT_QUOTES, 'UTF-8' ),
+		'UTF-8'
+	);
+
+	$pools        = vc_bluesky_pools_hashtags();
+	$selecionadas = array();
+	$temas        = array();
+
+	$add = static function ( array $tags, int $limite = 3 ) use ( &$selecionadas ): void {
+		foreach ( $tags as $t ) {
+			if ( count( $selecionadas ) >= $limite ) {
+				return;
+			}
+			$t = ltrim( trim( $t ), '#' );
+			if ( '' === $t ) {
+				continue;
+			}
+			$lower = mb_strtolower( $t, 'UTF-8' );
+			foreach ( $selecionadas as $ja ) {
+				if ( mb_strtolower( $ja, 'UTF-8' ) === $lower ) {
+					continue 2;
+				}
+			}
+			$selecionadas[] = $t;
+		}
+	};
+
+	// 1. Sinais específicos no título definem 1 hashtag âncora e o tema principal.
+	$regras_titulo = array(
+		'/\b(autis\w*|tdah|audhd|neurodiverg\w*|lidexor|venvanse|lisdexanfetamina)\b/u' => array( 'tema' => 'autismo', 'ancora' => 'Autismo' ),
+		'/\b(nextdns|adguard|dns|privacidade|matomo|self-?hosted|rastreadores)\b/u'     => array( 'tema' => 'tech', 'ancora' => 'privacidade' ),
+		'/\b(strava|corrida|correr)\b/u'                                                => array( 'tema' => 'treino', 'ancora' => 'corrida' ),
+		'/\b(bike|bicicleta|ciclismo|pedal)\b/u'                                        => array( 'tema' => 'treino', 'ancora' => 'ciclismo' ),
+		'/\b(fitness|exerc[ií]cio\w*|academia|treino\w*)\b/u'                           => array( 'tema' => 'treino', 'ancora' => 'treino' ),
+		'/\b(mesa de trabalho|setup|home office|homeoffice)\b/u'                        => array( 'tema' => 'produtividade', 'ancora' => 'homeoffice' ),
+		'/\b(canad[aá]|neve)\b/u'                                                       => array( 'tema' => 'viagens', 'ancora' => 'canada' ),
+		'/\b(chile|santiago|recife|n[oô]made|viajar|viagem)\b/u'                        => array( 'tema' => 'viagens', 'ancora' => 'viagem' ),
+		'/\b(wordpress|classicpress)\b/u'                                               => array( 'tema' => 'web', 'ancora' => 'wordpress' ),
+		'/\b(substack|medium)\b/u'                                                      => array( 'tema' => 'web', 'ancora' => 'substack' ),
+		'/\b(rss|feed)\b/u'                                                             => array( 'tema' => 'web', 'ancora' => 'RSS' ),
+		'/\b(notion)\b/u'                                                               => array( 'tema' => 'produtividade', 'ancora' => 'notion' ),
+		'/\b(receita|torta|bolo|cozinha)\b/u'                                           => array( 'tema' => 'comida', 'ancora' => 'receitas' ),
+		'/\b(caf[eé]|cafeteria)\b/u'                                                    => array( 'tema' => 'comida', 'ancora' => 'Cafe' ),
+		'/\b(teatro|cirque|espet[aá]culo|pe[cç]a)\b/u'                                  => array( 'tema' => 'cinema', 'ancora' => 'teatro' ),
+		'/\b(filme|cinema|cine)\b/u'                                                    => array( 'tema' => 'cinema', 'ancora' => 'Filmes' ),
+		'/\b(m[uú]sica|[aá]lbum|show)\b/u'                                              => array( 'tema' => 'cinema', 'ancora' => 'musica' ),
+		'/\b(livro\w*|leitura\w*|sebo)\b/u'                                             => array( 'tema' => 'livros', 'ancora' => 'Livros' ),
+		'/\b(seo|bing|google|tr[aá]fego org[aâ]nico)\b/u'                               => array( 'tema' => 'marketing', 'ancora' => 'seo' ),
+		'/\b(curitiba)\b/u'                                                             => array( 'tema' => 'cotidiano', 'ancora' => 'Curitiba' ),
+	);
+
+	foreach ( $regras_titulo as $regex => $regra ) {
+		if ( preg_match( $regex, $titulo ) ) {
+			$add( array( $regra['ancora'] ), 2 );
+			$temas[] = $regra['tema'];
+		}
+	}
+
+	// 2. Mapeia categorias do WordPress para os temas correspondentes.
+	$mapa_cat_tema = array(
+		'autismo-e-tdah'     => 'autismo',
+		'leituras'           => 'livros',
+		'cinema-e-teatro'    => 'cinema',
+		'comidas-e-cafes'    => 'comida',
+		'viagens'            => 'viagens',
+		'web-independente'   => 'web',
+		'programacao-com-ia' => 'tech',
+		'ciencia-de-dados'   => 'tech',
+		'financas'           => 'financas',
+		'marketing'          => 'marketing',
+		'produtividade'      => 'produtividade',
+		'notas'              => 'cotidiano',
+		'notas-da-semana'    => 'cotidiano',
+		'minimalismo'        => 'cotidiano',
+		'cotidiano'          => 'cotidiano',
+	);
+
+	$cats = get_the_category( $post_id );
+	if ( is_array( $cats ) ) {
+		foreach ( $cats as $cat ) {
+			$slug = (string) $cat->slug;
+			if ( isset( $mapa_cat_tema[ $slug ] ) ) {
+				$temas[] = $mapa_cat_tema[ $slug ];
+			}
+		}
+	}
+
+	if ( empty( $temas ) ) {
+		$temas[] = 'web';
+	}
+
+	// 3. Sorteia randomicamente do pool do tema principal até completar 3 hashtags.
+	$temas = array_values( array_unique( $temas ) );
+	foreach ( $temas as $tema ) {
+		if ( count( $selecionadas ) >= 3 ) {
+			break;
+		}
+		if ( ! isset( $pools[ $tema ] ) ) {
+			continue;
+		}
+		$candidatas = $pools[ $tema ];
+		shuffle( $candidatas );
+		$add( $candidatas, 3 );
+	}
+
+	return $selecionadas;
 }
 
 /**
@@ -233,9 +379,7 @@ function vc_bluesky_publicar_post( int $post_id, bool $retroativo = false, ?arra
 		? get_the_excerpt( $post_id )
 		: wp_trim_words( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ), 28, '…' );
 	$excerpt  = html_entity_decode( wp_strip_all_tags( $excerpt ), ENT_QUOTES, 'UTF-8' );
-	$hashtags = function_exists( 'vc_fediverse_hashtags_do_post' )
-		? vc_fediverse_hashtags_do_post( $post_id )
-		: array( 'BlogsBR', 'WebIndependente' );
+	$hashtags = vc_bluesky_hashtags_do_post( $post_id );
 
 	$montado = vc_bluesky_montar_texto_e_facets( $titulo, $excerpt, $hashtags );
 

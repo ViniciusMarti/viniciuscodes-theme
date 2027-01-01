@@ -54,6 +54,47 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 
 	<?php
 	/*
+	 * A ÚNICA EXCEÇÃO À REGRA DE NÃO ESCREVER SCRIPT À MÃO.
+	 *
+	 * A escolha de tema claro/escuro fica guardada no navegador, e precisa ser
+	 * aplicada ANTES da primeira pintura e antes do CSS ser processado. Um script
+	 * enfileirado é carregado depois do <head> e executado depois de a página já
+	 * ter sido desenhada: o resultado é a página branca piscando antes de ficar
+	 * escura, em toda visita.
+	 *
+	 * Ele é curto, não depende de nada e falha em silêncio quando o navegador
+	 * bloqueia o armazenamento — que é o caso de janela anônima em alguns
+	 * navegadores.
+	 *
+	 * Quando não há escolha guardada, quem manda é a preferência do sistema
+	 * (`prefers-color-scheme`). Sem essa consulta, um leitor com o sistema em
+	 * escuro abriria o site em claro na primeira visita — e teria de caçar o
+	 * botão para corrigir o que o sistema já havia respondido.
+	 *
+	 * Note que o atributo é escrito SEMPRE, e não só quando existe escolha
+	 * guardada: o valor resolvido precisa estar no documento antes da pintura,
+	 * para o CSS poder decidir a paleta de uma vez.
+	 */
+	?>
+	<script>
+		(function () {
+			var vcTema = null;
+			try {
+				vcTema = localStorage.getItem('vco-theme-override');
+			} catch (e) {
+				/* armazenamento indisponível: segue preferência do sistema */
+			}
+
+			if (vcTema !== 'dark' && vcTema !== 'light') {
+				vcTema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			}
+
+			document.documentElement.dataset.theme = vcTema;
+		})();
+	</script>
+
+	<?php
+	/*
 	 * `wp_head()` traz o <title> e — o que importa para este trabalho — as folhas
 	 * e os scripts enfileirados em `functions.php`. Nenhum <link> de CSS é escrito
 	 * à mão aqui.
@@ -135,47 +176,6 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 	<link rel="apple-touch-icon" href="<?php echo esc_url( get_theme_file_uri( 'assets/icons/apple-touch-icon.png' ) . '?v=' . vc_asset_ver( 'assets/icons/apple-touch-icon.png' ) ); ?>" sizes="180x180" />
 	<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
 	<meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)" />
-
-	<?php
-	/*
-	 * A ÚNICA EXCEÇÃO À REGRA DE NÃO ESCREVER SCRIPT À MÃO.
-	 *
-	 * A escolha de tema claro/escuro fica guardada no navegador, e precisa ser
-	 * aplicada ANTES da primeira pintura. Um script enfileirado é carregado
-	 * depois do <head> e executado depois de a página já ter sido desenhada: o
-	 * resultado é a página branca piscando antes de ficar escura, em toda visita.
-	 *
-	 * Ele é curto, não depende de nada e falha em silêncio quando o navegador
-	 * bloqueia o armazenamento — que é o caso de janela anônima em alguns
-	 * navegadores.
-	 *
-	 * Quando não há escolha guardada, quem manda é a preferência do sistema
-	 * (`prefers-color-scheme`). Sem essa consulta, um leitor com o sistema em
-	 * escuro abriria o site em claro na primeira visita — e teria de caçar o
-	 * botão para corrigir o que o sistema já havia respondido.
-	 *
-	 * Note que o atributo é escrito SEMPRE, e não só quando existe escolha
-	 * guardada: o valor resolvido precisa estar no documento antes da pintura,
-	 * para o CSS poder decidir a paleta de uma vez.
-	 */
-	?>
-	<script>
-		(function () {
-			var vcTema = null;
-			try {
-				localStorage.removeItem('vco-theme');
-				vcTema = localStorage.getItem('vco-theme-override');
-			} catch (e) {
-				/* armazenamento indisponível: segue preferência do sistema */
-			}
-
-			if (vcTema !== 'dark' && vcTema !== 'light') {
-				vcTema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-			}
-
-			document.documentElement.dataset.theme = vcTema;
-		})();
-	</script>
 	
 </head>
 
@@ -230,7 +230,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 <header class="masthead masthead--substack" data-masthead>
 	<div class="masthead__top">
 		<a class="masthead__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) ); ?>" alt="" width="36" height="36" />
+			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon.svg' ) . '?v=' . vc_asset_ver( 'assets/icons/favicon.svg' ) ); ?>" alt="" width="34" height="34" loading="eager" />
 			<span>Vinicius Codes</span>
 		</a>
 
@@ -263,7 +263,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 <nav class="topics-bar" aria-label="Temas do blog">
 	<div class="topics-bar__inner" data-topics-bar>
 		<?php
-		$vc_todos_temas = get_categories( array(
+		$vc_todos_temas = function_exists( 'vc_temas_ordenados' ) ? vc_temas_ordenados( true ) : get_categories( array(
 			'taxonomy'   => 'category',
 			'orderby'    => 'count',
 			'order'      => 'DESC',
@@ -271,7 +271,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 		) );
 
 		foreach ( $vc_todos_temas as $vc_t ) :
-			$vc_href  = '/tema/' . $vc_t->slug . '/';
+			$vc_href  = home_url( '/tema/' . $vc_t->slug . '/' );
 			$vc_nome  = mb_strtolower( (string) $vc_t->name, 'UTF-8' );
 			$vc_ativo = is_category( $vc_t->term_id );
 		?>
@@ -283,7 +283,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 		<details class="topics-dropdown-details" data-topics-more hidden>
 			<summary class="topics-dropdown-summary">
 				<span>mais</span>
-				<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="topics-arrow"><path d="m6 9 6 6 6-6"/></svg>
+				<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="topics-arrow" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
 			</summary>
 			<div class="topics-dropdown-menu" data-topics-more-menu></div>
 		</details>

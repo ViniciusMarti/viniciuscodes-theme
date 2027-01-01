@@ -26,8 +26,11 @@ add_action(
 			return;
 		}
 
-		$redirect_base = home_url( '/contato/' );
-		$voltar        = static function ( string $status ) use ( $redirect_base ): void {
+		$redirect_base = is_singular() ? (string) get_permalink( get_queried_object_id() ) : '';
+		if ( '' === $redirect_base ) {
+			$redirect_base = home_url( '/contato/' );
+		}
+		$voltar = static function ( string $status ) use ( $redirect_base ): void {
 			wp_safe_redirect( add_query_arg( 'contato_status', $status, $redirect_base ) . '#contato-form' );
 			exit;
 		};
@@ -97,10 +100,11 @@ add_action(
 			. '<div class="email-footer">Enviado por viniciuscodes.com.br/contato/ &middot; Basta responder este e-mail para falar direto com ' . esc_html( $nome_limpo ) . '.</div>'
 			. '</div></body></html>';
 
-		$headers = array(
+		$nome_reply = trim( str_replace( array( '"', '<', '>', ',', "\r", "\n" ), '', $nome_limpo ) );
+		$headers    = array(
 			'Content-Type: text/html; charset=UTF-8',
 			'From: Vinicius Codes <contato@viniciuscodes.com.br>',
-			'Reply-To: ' . $nome_limpo . ' <' . $email . '>',
+			'Reply-To: ' . ( '' !== $nome_reply ? $nome_reply . ' <' . $email . '>' : $email ),
 		);
 
 		$enviado = wp_mail( 'contato@viniciuscodes.com.br', $email_subject, $corpo_html, $headers );
@@ -133,12 +137,17 @@ add_shortcode(
 			$feedback = '<p class="vc-contact-notice vc-contact-notice--err" role="alert">não foi possível enviar agora. tente novamente ou escreva direto para contato@viniciuscodes.com.br.</p>';
 		}
 
+		$action_url = get_permalink();
+		if ( ! is_string( $action_url ) || '' === $action_url ) {
+			$action_url = home_url( '/contato/' );
+		}
+
 		ob_start();
 		?>
 		<section id="contato-form" class="vc-contact-form-wrap" aria-label="formulário de contato">
 			<?php echo $feedback; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
-			<form class="vc-contact-form" method="post" action="<?php echo esc_url( home_url( '/contato/#contato-form' ) ); ?>">
+			<form class="vc-contact-form" method="post" action="<?php echo esc_url( $action_url . '#contato-form' ); ?>">
 				<?php wp_nonce_field( 'vc_contato_enviar', 'vc_contato_nonce' ); ?>
 				<input type="hidden" name="vc_contato_ts" value="<?php echo (int) time(); ?>" />
 

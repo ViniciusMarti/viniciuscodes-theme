@@ -54,7 +54,7 @@ while ( have_posts() ) :
 					</h2>
 					<div class="article__end-themes-list">
 						<?php foreach ( $vc_temas as $vc_tema ) : ?>
-							<a class="article__end-theme-link p-category" href="<?php echo esc_url( '/tema/' . $vc_tema['slug'] . '/' ); ?>">
+							<a class="article__end-theme-link p-category" href="<?php echo esc_url( home_url( '/tema/' . $vc_tema['slug'] . '/' ) ); ?>">
 								<span>#<?php echo esc_html( mb_strtolower( (string) $vc_tema['nome'], 'UTF-8' ) ); ?></span>
 							</a>
 						<?php endforeach; ?>

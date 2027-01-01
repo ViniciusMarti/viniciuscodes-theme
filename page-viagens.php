@@ -138,8 +138,6 @@ $vc_cidades_linkadas = array();
 						<?php
 						$eh_moradia  = 'moradia' === $item['tipo'];
 						$codigo_pais = $item['pais'] ?? 'br';
-						$paises_nomes = array( 'br' => 'Brasil', 'cl' => 'Chile', 'py' => 'Paraguai', 'ca' => 'Canadá' );
-						$nome_pais   = $paises_nomes[ $codigo_pais ] ?? 'Brasil';
 						$flag_url    = get_theme_file_uri( "assets/flags/{$codigo_pais}.svg" );
 
 						// Se tiver mês (AAAA-MM), formata ou exibe o mês
@@ -197,13 +195,11 @@ $vc_cidades_linkadas = array();
 		<div class="travel-tags">
 			<?php foreach ( $vc_cidades_sem_data as $cidade_item ) : ?>
 				<?php
-				$cod_pais  = $cidade_item['pais'] ?? 'br';
-				$paises_nomes = array( 'br' => 'Brasil', 'cl' => 'Chile', 'py' => 'Paraguai', 'ca' => 'Canadá' );
-				$nome_pais   = $paises_nomes[ $cod_pais ] ?? 'Brasil';
-				$flag_url  = get_theme_file_uri( "assets/flags/{$cod_pais}.svg" );
+				$cod_pais = $cidade_item['pais'] ?? 'br';
+				$flag_url = get_theme_file_uri( "assets/flags/{$cod_pais}.svg" );
 				?>
 				<span class="travel-tag">
-					<img class="travel-flag" src="<?php echo esc_url( $flag_url ); ?>" alt="" width="14" height="10.5" loading="lazy" decoding="async">
+					<img class="travel-flag" src="<?php echo esc_url( $flag_url ); ?>" alt="" width="14" height="11" loading="lazy" decoding="async">
 					<?php
 					$vc_local_sem_data = $cidade_item['local'];
 					if ( isset( $vc_posts_por_cidade[ $vc_local_sem_data ] ) && ! isset( $vc_cidades_linkadas[ $vc_local_sem_data ] ) ) :

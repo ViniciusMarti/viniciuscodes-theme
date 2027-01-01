@@ -1,10 +1,9 @@
 /**
  * Comportamentos essenciais do blog (viniciuscodes)
  * 1. Alternador de tema claro / escuro
- * 2. Player leve do YouTube (click-to-load)
- * 3. Menu mobile
- * 4. Filtros e busca da estante (/leituras/)
- * 5. Eventos GA4 essenciais (links externos e afiliados)
+ * 2. Menu mobile e barra de temas
+ * 3. Filtros e busca da estante (/leituras/)
+ * 4. Barra de compartilhar, eventos GA4 e comparador antes/depois
  */
 (function () {
 	'use strict';
@@ -187,11 +186,6 @@
 			var gap = parseFloat(cs.columnGap || cs.gap) || 16;
 			var disponivel = topicsBar.clientWidth - padX;
 
-			var blogmasEl = topicsBar.querySelector('.topics-bar__item--blogmas');
-			if (blogmasEl && blogmasEl.offsetWidth > 0) {
-				disponivel -= (blogmasEl.offsetWidth + gap);
-			}
-
 			var larguras = topicItems.map(function (el) {
 				return el.offsetWidth;
 			});
@@ -236,8 +230,11 @@
 			moreMenu.innerHTML = '';
 			ocultos.forEach(function (el) {
 				var a = document.createElement('a');
-				a.className = 'topics-dropdown-item';
+				a.className = 'topics-dropdown-item' + (el.classList.contains('is-active') ? ' is-active' : '');
 				a.href = el.getAttribute('href') || '#';
+				if (el.getAttribute('aria-current')) {
+					a.setAttribute('aria-current', el.getAttribute('aria-current'));
+				}
 
 				var left = document.createElement('span');
 				left.className = 'topics-dropdown-item__left';

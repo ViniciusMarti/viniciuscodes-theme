@@ -1,5 +1,7 @@
 <?php
 /**
+ * Template Name: Arquivo
+ *
  * Página de Arquivo (/arquivo/): índice completo de todos os textos publicados,
  * agrupados por ano em sanfonas nativas (<details>/<summary>), sem JavaScript.
  *
@@ -33,7 +35,7 @@ foreach ( $vc_posts as $vc_post ) {
 $vc_total = count( $vc_posts );
 $vc_anos  = array_keys( $vc_por_ano );
 ?>
-<article class="article" data-page>
+<article class="article" data-page="arquivo">
 	<header class="article__header">
 		<h1 class="article__title"><?php echo esc_html( mb_strtolower( get_the_title() ?: 'arquivo', 'UTF-8' ) ); ?></h1>
 		<p class="vc-archive-intro">
@@ -99,7 +101,7 @@ $vc_anos  = array_keys( $vc_por_ano );
 								if ( ! empty( $vc_item_temas ) ) :
 									$vc_tema_pri = $vc_item_temas[0];
 									?>
-									<a class="vc-archive-list__topic" href="<?php echo esc_url( '/tema/' . $vc_tema_pri['slug'] . '/' ); ?>">
+									<a class="vc-archive-list__topic" href="<?php echo esc_url( home_url( '/tema/' . $vc_tema_pri['slug'] . '/' ) ); ?>">
 										#<?php echo esc_html( mb_strtolower( (string) $vc_tema_pri['nome'], 'UTF-8' ) ); ?>
 									</a>
 								<?php endif; ?>

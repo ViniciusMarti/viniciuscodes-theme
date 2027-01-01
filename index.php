@@ -50,7 +50,7 @@ if ( have_posts() ) :
 						<time class="dt-published" datetime="<?php echo esc_attr( get_the_date( DATE_W3C, $vc_id ) ); ?>"><?php echo esc_html( $vc_data ); ?></time>
 						<?php if ( ! empty( $vc_temas ) ) : ?>
 							<span>&bull;</span>
-							<a href="<?php echo esc_url( '/tema/' . $vc_temas[0]['slug'] . '/' ); ?>" class="substack-feed__tag p-category"><?php echo esc_html( mb_strtolower( $vc_temas[0]['nome'], 'UTF-8' ) ); ?></a>
+							<a href="<?php echo esc_url( home_url( '/tema/' . $vc_temas[0]['slug'] . '/' ) ); ?>" class="substack-feed__tag p-category"><?php echo esc_html( mb_strtolower( $vc_temas[0]['nome'], 'UTF-8' ) ); ?></a>
 						<?php endif; ?>
 					</div>
 

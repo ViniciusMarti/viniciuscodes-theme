@@ -184,7 +184,8 @@ function vc_admin_comments_views( array $views ): array {
 	// e mantém o contador real de todos os comentários.
 	if ( isset( $views['all'] ) ) {
 		if ( '' !== $current ) {
-			$views['all'] = str_replace( 'class="current"', '', $views['all'] );
+			$views['all'] = preg_replace( '/\s*class=(["\'])current\1/i', '', $views['all'] ) ?? $views['all'];
+			$views['all'] = str_replace( ' aria-current="page"', '', $views['all'] );
 			$views['all'] = str_replace( 'aria-current="page"', '', $views['all'] );
 		}
 		$wp_counts    = wp_count_comments();
@@ -193,7 +194,7 @@ function vc_admin_comments_views( array $views ): array {
 			'/(<span class="all-count">)[^<]*(<\/span>)/',
 			'${1}' . number_format_i18n( $real_all ) . '${2}',
 			$views['all']
-		);
+		) ?? $views['all'];
 	}
 
 	$base_url = admin_url( 'edit-comments.php' );

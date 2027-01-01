@@ -38,15 +38,17 @@ $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
 		?>
 		<article id="post-<?php echo (int) $vc_id; ?>" class="h-entry substack-feed__item<?php echo $vc_img ? ' substack-feed__item--com-imagem' : ''; ?><?php echo $vc_dest ? ' substack-feed__item--destaque' : ''; ?>">
 			<div class="substack-feed__texto">
-				<div class="substack-feed__meta">
-					<time class="dt-published" datetime="<?php echo esc_attr( get_the_date( DATE_W3C, $vc_id ) ); ?>"><?php echo esc_html( $vc_data_fmt ); ?></time>
-					<?php if ( ! empty( $vc_temas ) && $vc_opcoes['mostrar_temas'] ) : ?>
-						<span>&bull;</span>
-						<a href="<?php echo esc_url( '/tema/' . $vc_temas[0]['slug'] . '/' ); ?>" class="substack-feed__tag p-category">
-							<?php echo esc_html( mb_strtolower( $vc_temas[0]['nome'], 'UTF-8' ) ); ?>
-						</a>
-					<?php endif; ?>
-				</div>
+				<?php if ( ! empty( $vc_opcoes['mostrar_meta'] ) ) : ?>
+					<div class="substack-feed__meta">
+						<time class="dt-published" datetime="<?php echo esc_attr( get_the_date( DATE_W3C, $vc_id ) ); ?>"><?php echo esc_html( $vc_data_fmt ); ?></time>
+						<?php if ( ! empty( $vc_temas ) && $vc_opcoes['mostrar_temas'] ) : ?>
+							<span>&bull;</span>
+							<a href="<?php echo esc_url( home_url( '/tema/' . $vc_temas[0]['slug'] . '/' ) ); ?>" class="substack-feed__tag p-category">
+								<?php echo esc_html( mb_strtolower( $vc_temas[0]['nome'], 'UTF-8' ) ); ?>
+							</a>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
 
 				<h2 class="substack-feed__title">
 					<a class="u-url p-name" href="<?php the_permalink(); ?>"><?php the_title(); ?></a>

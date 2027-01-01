@@ -94,7 +94,7 @@ add_action(
 
 		wp_enqueue_script( 'vc-site', get_theme_file_uri( $vc_site_rel ), array(), vc_asset_ver( $vc_site_rel ), true );
 
-		if ( is_page( 'blogmas' ) ) {
+		if ( is_page( 'blogmas' ) || is_page_template( 'page-blogmas.php' ) ) {
 			wp_enqueue_style( 'vc-blogmas', get_theme_file_uri( $vc_blogmas_rel ), array( 'vc-theme' ), vc_asset_ver( $vc_blogmas_rel ) );
 		}
 
@@ -109,13 +109,6 @@ add_action(
 		if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 			wp_enqueue_script( 'comment-reply' );
 		}
-	}
-);
-
-add_filter(
-	'body_class',
-	static function ( array $classes ): array {
-		return $classes;
 	}
 );
 
@@ -266,8 +259,9 @@ function vc_icone_do_tema( string $slug ): string {
 	static $mapa = null;
 
 	if ( null === $mapa ) {
-		$json = (string) file_get_contents( get_theme_file_path( 'assets/tema-icons.json' ) );
-		$mapa = json_decode( $json, true );
+		$caminho = get_theme_file_path( 'assets/tema-icons.json' );
+		$json    = file_exists( $caminho ) ? (string) file_get_contents( $caminho ) : '';
+		$mapa    = '' !== $json ? json_decode( $json, true ) : array();
 		if ( ! is_array( $mapa ) ) {
 			$mapa = array();
 		}
@@ -487,18 +481,23 @@ function vc_detalhes_imagem_social( string $url ): array {
 	return $info;
 }
 
-function vc_data_longa( ?int $post_id = null ): string {
-	/*
-	 * O mês é escrito aqui, e não pedido ao WordPress, porque este site está
-	 * configurado em inglês (`get_locale()` devolve `en_US`) e `date_i18n()` só
-	 * traduz quando existe idioma instalado. O efeito era "29 de September de
-	 * 2026" no cabeçalho de todo texto.
-	 *
-	 * Doze nomes resolvem sem depender de idioma instalado — e sem trocar o
-	 * idioma do painel, que o autor usa em inglês. A data vem do próprio
-	 * WordPress (`get_the_date`), que já aplica o fuso do site: converter o
-	 * carimbo na mão aplicaria o deslocamento duas vezes.
-	 */
+/**
+ * Formata uma data `Y-m-d` no padrão longo em português: "25 de setembro de 2026".
+ *
+ * O mês é escrito aqui, e não pedido ao WordPress, porque este site está
+ * configurado em inglês (`get_locale()` devolve `en_US`) e `date_i18n()` só
+ * traduz quando existe idioma instalado.
+ */
+function vc_formatar_data_longa_pt( string $data_ymd ): string {
+	if ( '' === $data_ymd || ! str_contains( $data_ymd, '-' ) ) {
+		return '';
+	}
+
+	$partes = explode( '-', $data_ymd );
+	if ( count( $partes ) < 3 ) {
+		return '';
+	}
+
 	$meses = array(
 		1  => 'janeiro',
 		2  => 'fevereiro',
@@ -514,31 +513,32 @@ function vc_data_longa( ?int $post_id = null ): string {
 		12 => 'dezembro',
 	);
 
-	list( $vc_ano, $vc_mes, $vc_dia ) = array_map( 'intval', explode( '-', (string) get_the_date( 'Y-m-d', $post_id ) ) );
+	$vc_ano = (int) $partes[0];
+	$vc_mes = (int) $partes[1];
+	$vc_dia = (int) $partes[2];
+
+	if ( $vc_ano <= 0 || ! isset( $meses[ $vc_mes ] ) || $vc_dia <= 0 ) {
+		return '';
+	}
 
 	return sprintf( '%d de %s de %d', $vc_dia, $meses[ $vc_mes ], $vc_ano );
 }
 
+function vc_data_longa( ?int $post_id = null ): string {
+	$data = get_the_date( 'Y-m-d', $post_id );
+	return is_string( $data ) ? vc_formatar_data_longa_pt( $data ) : '';
+}
+
 /** Data de modificação longa, no formato do site: "25 de setembro de 2026". */
 function vc_data_modificada_longa( ?int $post_id = null ): string {
-	$meses = array(
-		1  => 'janeiro',
-		2  => 'fevereiro',
-		3  => 'março',
-		4  => 'abril',
-		5  => 'maio',
-		6  => 'junho',
-		7  => 'julho',
-		8  => 'agosto',
-		9  => 'setembro',
-		10 => 'outubro',
-		11 => 'novembro',
-		12 => 'dezembro',
-	);
+	$data = get_the_modified_date( 'Y-m-d', $post_id );
+	return is_string( $data ) ? vc_formatar_data_longa_pt( $data ) : '';
+}
 
-	list( $vc_ano, $vc_mes, $vc_dia ) = array_map( 'intval', explode( '-', (string) get_the_modified_date( 'Y-m-d', $post_id ) ) );
-
-	return sprintf( '%d de %s de %d', $vc_dia, $meses[ $vc_mes ], $vc_ano );
+/** Data longa de um comentário, em português: "25 de setembro de 2026". */
+function vc_data_comentario_longa( int $comment_id = 0 ): string {
+	$data = get_comment_date( 'Y-m-d', $comment_id );
+	return is_string( $data ) ? vc_formatar_data_longa_pt( $data ) : '';
 }
 
 /**
@@ -833,9 +833,6 @@ function vc_paginacao( int $total, int $atual, string $base = '' ): void {
 	echo '</ul></nav>';
 }
 
-/* -------------------------------------------------------------------------
-   COMENTÁRIOS: DESLIGADOS
-   ------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------
    COMENTÁRIOS E CONVERSA: FORMATO ZEN, MINIMALISTA E COM MODERAÇÃO
    ------------------------------------------------------------------------- */
@@ -1176,40 +1173,13 @@ function vc_relacionadas( int $post_id, int $limite = 3 ): array {
 }
 
 /* -------------------------------------------------------------------------
-   MODELOS DE PÁGINA EM SUBPASTA
-   ------------------------------------------------------------------------- */
-/*
- * O WordPress procura modelos de página na raiz do tema, e não dentro de
- * pastas. Como as páginas que dependem de consulta moram em `page-templates/`,
- * elas precisam ser declaradas — sem isto o painel não oferece a opção, e a
- * página cairia no `page.php` sem ninguém entender por quê.
- */
-add_filter(
-	'theme_page_templates',
-	static function ( array $modelos ): array {
-		$modelos['page-templates/lista-de-posts.php'] = 'Lista de todos os textos';
-		return $modelos;
-	}
-);
-
-/* -------------------------------------------------------------------------
    QUANTAS NOTAS A HOME MOSTRA
    ------------------------------------------------------------------------- */
 /*
- * Oito, como no site.
+ * Dez por página na home.
  *
- * O número não é escolha nova: está no código do site (`posts.slice(0, 8)`). A
- * home é a porta de entrada, e o caminho para o resto é o link "ver todos os
- * posts" — que só faz sentido porque a lista termina em algum lugar.
- *
- * Sem isto, a home listava as vinte e quatro notas e virava uma segunda página
- * `/posts/`, com um link no fim convidando a ver... a mesma lista. Medido: 61 KB
- * de HTML contra 41 KB do site, quase toda a diferença em linhas repetidas.
- *
- * Isto mexe SÓ na consulta principal da home: o arquivo de um tema e a página
- * `/posts/` têm consulta própria e não passam por aqui, e o painel fica de fora
- * pelo `is_admin()` — no painel, "oito por página" seria uma lista pela metade
- * que ninguém pediu.
+ * Isto mexe SÓ na consulta principal da home: o arquivo de um tema tem consulta
+ * própria e não passa por aqui, e o painel fica de fora pelo `is_admin()`.
  */
 add_action(
 	'pre_get_posts',
@@ -1400,26 +1370,19 @@ remove_action( 'wp_head', 'feed_links_extra', 3 );
  * O endereço canônico da página que está sendo servida.
  */
 function vc_canonical(): string {
+	if ( is_404() ) {
+		return '';
+	}
+
 	$url = '';
 
 	if ( is_singular() ) {
 		$url = (string) get_permalink( (int) get_queried_object_id() );
 	} elseif ( is_front_page() || is_home() ) {
 		$url = home_url( '/' );
+	} elseif ( is_search() ) {
+		$url = (string) get_search_link();
 	} elseif ( is_post_type_archive() ) {
-		/*
-		 * O ARQUIVO DE UM TIPO DE CONTEÚDO — o caso de `/videos/`.
-		 *
-		 * Este ramo nasceu de uma medição no ar, e não de uma suspeita: sem ele o
-		 * endereço não casava com nenhum dos casos acima, a variável saía vazia e
-		 * o `if` do fim a mandava para a home. O resultado é que a página criada
-		 * para ser indexada avisava ao buscador que ela era DUPLICATA DA HOME —
-		 * exatamente o contrário do que o hub existe para fazer.
-		 *
-		 * `get_queried_object()` devolve o objeto do tipo (`WP_Post_Type`), e não
-		 * o nome solto: assim funciona igual para este tipo e para qualquer outro
-		 * que venha depois, sem depender de `get_query_var()`.
-		 */
 		$tipo = get_queried_object();
 		$url  = ( $tipo instanceof WP_Post_Type ) ? (string) get_post_type_archive_link( $tipo->name ) : '';
 	} elseif ( is_category() || is_tag() || is_tax() ) {
@@ -1469,11 +1432,7 @@ function vc_descricao(): string {
 	} elseif ( is_singular() ) {
 		$id = (int) get_queried_object_id();
 
-		if ( is_page_template( 'page-templates/lista-de-posts.php' ) ) {
-			$total = (int) wp_count_posts( 'post' )->publish;
-			/* translators: %d: número de textos publicados. */
-			$texto = sprintf( 'Os %d textos do blog pessoal de Vinicius Codes, do mais recente para o mais antigo.', $total );
-		} elseif ( is_page( 'leituras' ) || is_page_template( 'page-leituras.php' ) ) {
+		if ( is_page( 'leituras' ) || is_page_template( 'page-leituras.php' ) ) {
 			$texto = 'O que estou lendo agora, os livros que já concluí, os que abandonei pelo caminho e a minha estante completa sincronizada com o Notion.';
 		} else {
 			$texto = (string) get_the_excerpt( $id );
@@ -1692,8 +1651,18 @@ add_action(
 		}
 
 		// Redireciona notas, microblog ou vídeos extintos para a home
-		if ( preg_match( '#^/(notas|microblog|videos?)(/.*)?$#i', $uri ) ) {
+		if ( preg_match( '#^/(notas|microblog|videos?|tema/videos)(/.*)?$#i', $uri ) ) {
 			wp_safe_redirect( home_url( '/' ), 301 );
+			exit;
+		}
+
+		// Redireciona slugs antigos de páginas em inglês para português
+		if ( preg_match( '#^/ai(/.*)?$#i', $uri ) ) {
+			wp_safe_redirect( home_url( '/ia/' ), 301 );
+			exit;
+		}
+		if ( preg_match( '#^/colophon(/.*)?$#i', $uri ) ) {
+			wp_safe_redirect( home_url( '/colofao/' ), 301 );
 			exit;
 		}
 
@@ -1944,19 +1913,7 @@ function vc_blogroll_feeds_opml(): array {
  * Serve o arquivo dinâmico /blogroll.opml em formato OPML 2.0 válido.
  */
 function vc_servir_blogroll_opml(): void {
-	$req_path = wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH );
-	if ( '/ai' === $req_path || '/ai/' === $req_path ) {
-		wp_safe_redirect( home_url( '/ia/' ), 301 );
-		exit;
-	}
-	if ( '/colophon' === $req_path || '/colophon/' === $req_path ) {
-		wp_safe_redirect( home_url( '/colofao/' ), 301 );
-		exit;
-	}
-	if ( '/videos' === $req_path || '/videos/' === $req_path || '/tema/videos' === $req_path || '/tema/videos/' === $req_path ) {
-		wp_safe_redirect( home_url( '/' ), 301 );
-		exit;
-	}
+	$req_path = (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH );
 	if ( '/blogroll.opml' !== $req_path ) {
 		return;
 	}
@@ -2081,7 +2038,8 @@ require_once get_theme_file_path( 'inc/admin-comments.php' );
  */
 function vc_tempo_de_leitura( int $post_id ): int {
 	$conteudo = wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) );
-	$palavras = count( preg_split( '/\s+/u', trim( $conteudo ), -1, PREG_SPLIT_NO_EMPTY ) );
+	$tokens   = preg_split( '/\s+/u', trim( $conteudo ), -1, PREG_SPLIT_NO_EMPTY );
+	$palavras = is_array( $tokens ) ? count( $tokens ) : 0;
 	return max( 1, (int) ceil( $palavras / 200 ) );
 }
 

@@ -12,7 +12,7 @@ get_header();
 
 $vc_json_path  = get_theme_file_path( 'data/leituras_notion.json' );
 $vc_json_mtime = file_exists( $vc_json_path ) ? (int) filemtime( $vc_json_path ) : 0;
-$vc_cache_key  = 'vc_leituras_catalogo_' . $vc_json_mtime;
+$vc_cache_key  = 'vc_leituras_catalogo_v2_' . $vc_json_mtime;
 $vc_catalogo   = get_transient( $vc_cache_key );
 
 // Mapa de fallback automático para resenhas publicadas no blog
@@ -128,6 +128,14 @@ if ( is_array( $vc_catalogo ) && isset( $vc_catalogo['lendo'], $vc_catalogo['con
 			}
 		}
 
+		if ( ! empty( $livro['capa'] ) ) {
+			$livro['capa'] = (string) preg_replace(
+				'#(/wp-content/uploads/2026/10/[^/]+)-600x900(\.avif)$#i',
+				'$1$2',
+				(string) $livro['capa']
+			);
+		}
+
 		$status = mb_strtolower( trim( (string) ( $livro['status'] ?? 'não iniciado' ) ), 'UTF-8' );
 
 		if ( 'lendo' === $status ) {
@@ -145,8 +153,8 @@ if ( is_array( $vc_catalogo ) && isset( $vc_catalogo['lendo'], $vc_catalogo['con
 	usort(
 		$vc_concluidos,
 		static function ( array $a, array $b ): int {
-			$data_a = (string) ( $a['conclusao'] ?: $a['inicio'] ?: '0000-00-00' );
-			$data_b = (string) ( $b['conclusao'] ?: $b['inicio'] ?: '0000-00-00' );
+			$data_a = (string) ( ( $a['conclusao'] ?? '' ) ?: ( $a['inicio'] ?? '' ) ?: '0000-00-00' );
+			$data_b = (string) ( ( $b['conclusao'] ?? '' ) ?: ( $b['inicio'] ?? '' ) ?: '0000-00-00' );
 			if ( $data_a !== $data_b ) {
 				return strcmp( $data_b, $data_a );
 			}
@@ -158,8 +166,8 @@ if ( is_array( $vc_catalogo ) && isset( $vc_catalogo['lendo'], $vc_catalogo['con
 	usort(
 		$vc_abandonados,
 		static function ( array $a, array $b ): int {
-			$data_a = (string) ( $a['inicio'] ?: '0000-00-00' );
-			$data_b = (string) ( $b['inicio'] ?: '0000-00-00' );
+			$data_a = (string) ( ( $a['inicio'] ?? '' ) ?: '0000-00-00' );
+			$data_b = (string) ( ( $b['inicio'] ?? '' ) ?: '0000-00-00' );
 			if ( $data_a !== $data_b ) {
 				return strcmp( $data_b, $data_a );
 			}
