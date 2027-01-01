@@ -160,18 +160,21 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 	 */
 	?>
 	<script>
-		try {
-			localStorage.removeItem('vco-theme');
-			var vcTema = localStorage.getItem('vco-theme-override');
+		(function () {
+			var vcTema = null;
+			try {
+				localStorage.removeItem('vco-theme');
+				vcTema = localStorage.getItem('vco-theme-override');
+			} catch (e) {
+				/* armazenamento indisponível: segue preferência do sistema */
+			}
 
 			if (vcTema !== 'dark' && vcTema !== 'light') {
-				vcTema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				vcTema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 			}
 
 			document.documentElement.dataset.theme = vcTema;
-		} catch (e) {
-			/* armazenamento indisponível: fica a paleta padrão */
-		}
+		})();
 	</script>
 	
 </head>

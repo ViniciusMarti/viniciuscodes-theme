@@ -14,8 +14,15 @@
 	/* ---------------------------------------------------------------- tema */
 	var botaoDoTema = document.querySelector('[data-theme-toggle]');
 
+	var temaEfetivo = function () {
+		if (raiz.dataset.theme === 'dark' || raiz.dataset.theme === 'light') {
+			return raiz.dataset.theme;
+		}
+		return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+	};
+
 	var anunciarTema = function () {
-		var temaAtual = raiz.dataset.theme;
+		var temaAtual = temaEfetivo();
 		if (botaoDoTema) {
 			botaoDoTema.setAttribute('aria-checked', temaAtual === 'dark' ? 'true' : 'false');
 		}
@@ -46,7 +53,7 @@
 		}
 
 		botaoDoTema.addEventListener('click', function () {
-			var proximo = raiz.dataset.theme === 'dark' ? 'light' : 'dark';
+			var proximo = temaEfetivo() === 'dark' ? 'light' : 'dark';
 			raiz.dataset.theme = proximo;
 			anunciarTema();
 			try {

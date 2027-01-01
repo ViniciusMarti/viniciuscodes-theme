@@ -819,6 +819,61 @@ a {
   }
 }
 
+/* Alternância de ícones Sol / Lua no botão de tema */
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-meta);
+  flex-shrink: 0;
+  z-index: 10;
+  transition: color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--color-accent);
+}
+
+.theme-toggle .theme-toggle__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* Modo Claro: mostra lua (para ir pro escuro), oculta sol */
+.theme-toggle .theme-toggle__icon--light,
+html[data-theme='light'] .theme-toggle .theme-toggle__icon--light {
+  display: none;
+}
+.theme-toggle .theme-toggle__icon--dark,
+html[data-theme='light'] .theme-toggle .theme-toggle__icon--dark {
+  display: inline-flex;
+}
+
+/* Modo Escuro: mostra sol (para ir pro claro), oculta lua */
+html[data-theme='dark'] .theme-toggle .theme-toggle__icon--light,
+body.theme-dark .theme-toggle .theme-toggle__icon--light {
+  display: inline-flex;
+}
+html[data-theme='dark'] .theme-toggle .theme-toggle__icon--dark,
+body.theme-dark .theme-toggle .theme-toggle__icon--dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .theme-toggle .theme-toggle__icon--light {
+    display: inline-flex;
+  }
+  html:not([data-theme='light']) .theme-toggle .theme-toggle__icon--dark {
+    display: none;
+  }
+}
+
 /* No mobile (<= 768px):
    Linha única compacta (~56px): Marca à esquerda | Assinar + Tema + Menu à direita
    Drawer vertical limpo para os links de navegação */
@@ -2365,57 +2420,6 @@ main#conteudo:focus {
   align-items: center;
   color: inherit;
   opacity: 0.8;
-}
-
-/* Alternância de ícones Sol / Lua no botão de tema */
-.theme-toggle {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-meta);
-  flex-shrink: 0;
-  z-index: 10;
-  transition: color 0.15s ease;
-}
-
-.theme-toggle:hover {
-  color: var(--color-accent);
-}
-
-.theme-toggle .theme-toggle__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-/* Modo Claro: mostra lua (para ir pro escuro), oculta sol */
-.theme-toggle .theme-toggle__icon--light {
-  display: none;
-}
-.theme-toggle .theme-toggle__icon--dark {
-  display: inline-flex;
-}
-
-/* Modo Escuro: mostra sol (para ir pro claro), oculta lua */
-[data-theme='dark'] .theme-toggle .theme-toggle__icon--light {
-  display: inline-flex;
-}
-[data-theme='dark'] .theme-toggle .theme-toggle__icon--dark {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']) .theme-toggle .theme-toggle__icon--light {
-    display: inline-flex;
-  }
-  html:not([data-theme='light']) .theme-toggle .theme-toggle__icon--dark {
-    display: none;
-  }
 }
 
 /* ---------- navegação de posts relacionados e conexões editoriais ---------- */
