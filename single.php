@@ -114,6 +114,23 @@ while ( have_posts() ) :
 				</section>
 				<?php
 			endif;
+			?>
+			<aside class="article__author-box" aria-label="sobre o autor">
+				<img class="article__author-avatar" src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon-192.png' ) ); ?>" alt="" width="40" height="40" loading="lazy" decoding="async" />
+				<div class="article__author-body">
+					<p class="article__author-text">
+						escrito por <strong>Vinicius Oliveira</strong>, de Curitiba. escrevo sobre tecnologia, dados e vida cotidiana sem algoritmo no meio.
+					</p>
+					<p class="article__author-links">
+						<a href="<?php echo esc_url( home_url( '/sobre/' ) ); ?>">sobre mim</a>
+						<span aria-hidden="true">&middot;</span>
+						<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>">assinar rss</a>
+						<span aria-hidden="true">&middot;</span>
+						<a href="<?php echo esc_url( home_url( '/contato/' ) ); ?>">mandar mensagem</a>
+					</p>
+				</div>
+			</aside>
+			<?php
 
 			get_template_part( 'template-parts/article', 'share' );
 
@@ -122,10 +139,11 @@ while ( have_posts() ) :
 			endif;
 
 			/*
-			 * Só exibe posts relacionados genéricos se não houver conexões internas
-			 * específicas (evita empilhar listas duplicadas de sugestões).
+			 * Exibe sugestões relacionadas sempre que houver menos de 3 conexões
+			 * internas (citados + backlinks), garantindo continuidade de leitura.
 			 */
-			if ( ! $vc_tem_conexoes ) :
+			$vc_total_conexoes = count( $vc_citados ) + count( $vc_backlinks );
+			if ( $vc_total_conexoes < 3 ) :
 				get_template_part( 'template-parts/article', 'related' );
 			endif;
 			?>
