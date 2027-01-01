@@ -12,10 +12,9 @@ $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
 <h1 class="sr-only">Vinicius Codes (@viniciuscodes): blog pessoal sobre tecnologia, dados e vida em Curitiba</h1>
 <?php if ( 1 === $vc_pagina ) : ?>
 <section class="home-intro" aria-label="apresentação do autor">
-	<img class="home-intro__avatar" src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/vinicius-profile-1-150x150.avif' ) ); ?>" alt="" width="56" height="56" loading="eager" decoding="async" />
 	<div class="home-intro__body">
 		<p class="home-intro__text">
-			oi, eu sou o <strong>Vinicius Oliveira</strong>. sou product owner de dados na região de Curitiba, autista e TDAH, leitor assíduo e entusiasta da web independente. por aqui compartilho notas sobre tecnologia, livros, viagens e o dia a dia.
+			<span aria-hidden="true">👋</span> oi, eu sou o <strong>Vinicius Oliveira</strong>. sou product owner de dados na região de Curitiba, autista e TDAH, leitor assíduo e entusiasta da web independente. por aqui compartilho notas sobre tecnologia, livros, viagens e o dia a dia.
 		</p>
 		<p class="home-intro__links">
 			<a href="<?php echo esc_url( home_url( '/sobre/' ) ); ?>">sobre mim</a>
