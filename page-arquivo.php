@@ -17,7 +17,7 @@ $vc_posts = get_posts(
 		'order'                  => 'DESC',
 		'no_found_rows'          => true,
 		'update_post_meta_cache' => false,
-		'update_post_term_cache' => false,
+		'update_post_term_cache' => true,
 	)
 );
 
@@ -64,6 +64,12 @@ $vc_anos  = array_keys( $vc_por_ano );
 		</p>
 	</header>
 
+	<form role="search" method="get" class="vc-archive-search" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+		<label class="sr-only" for="vc-archive-search-input">buscar textos no blog</label>
+		<input id="vc-archive-search-input" class="vc-archive-search__input" type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="buscar por palavra-chave nos textos…" />
+		<button class="vc-archive-search__submit" type="submit">buscar</button>
+	</form>
+
 	<?php if ( ! empty( $vc_por_ano ) ) : ?>
 		<section class="vc-archive-years" aria-label="Textos agrupados por ano">
 			<?php
@@ -88,6 +94,15 @@ $vc_anos  = array_keys( $vc_por_ano );
 								<a class="vc-archive-list__link" href="<?php echo esc_url( get_permalink( $vc_item ) ); ?>">
 									<?php echo esc_html( get_the_title( $vc_item ) ); ?>
 								</a>
+								<?php
+								$vc_item_temas = function_exists( 'vc_temas_do_post' ) ? vc_temas_do_post( (int) $vc_item->ID ) : array();
+								if ( ! empty( $vc_item_temas ) ) :
+									$vc_tema_pri = $vc_item_temas[0];
+									?>
+									<a class="vc-archive-list__topic" href="<?php echo esc_url( '/tema/' . $vc_tema_pri['slug'] . '/' ); ?>">
+										#<?php echo esc_html( mb_strtolower( (string) $vc_tema_pri['nome'], 'UTF-8' ) ); ?>
+									</a>
+								<?php endif; ?>
 							</li>
 						<?php endforeach; ?>
 					</ol>
