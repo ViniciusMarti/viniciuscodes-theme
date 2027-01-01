@@ -32,3 +32,7 @@ locales/
 *.pak
 icudtl.dat
 vk_swiftshader_icd.json
+
+# Assets minificados gerados no deploy
+assets/*.min.css
+assets/*.min.js

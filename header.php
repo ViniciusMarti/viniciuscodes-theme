@@ -89,9 +89,8 @@ $vc_img_info = vc_detalhes_imagem_social( $vc_imagem );
 
 	<?php
 	/*
-	 * Aqui havia um `rel="preload"` do `normal-latin.woff2`. Ele saiu junto com a
-	 * folha que declarava a fonte: com a tipografia vindo do sistema, pré-carregar
-	 * 33 KB passou a ser baixar um arquivo que ninguém pede.
+	 * O preload da fonte principal (`atkinson-hyperlegible-next-normal-latin.woff2`)
+	 * é injetado no `wp_head` por `functions.php` (prioridade 1) para evitar FOUT.
 	 */
 	?>
 

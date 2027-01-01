@@ -10,11 +10,10 @@
 
 get_header();
 
-$vc_json_path   = get_theme_file_path( 'data/leituras_notion.json' );
-$vc_json_str    = file_exists( $vc_json_path ) ? (string) file_get_contents( $vc_json_path ) : '';
-$vc_json_str    = (string) preg_replace( '/^\xEF\xBB\xBF/', '', $vc_json_str );
-$vc_livros_raw  = '' !== $vc_json_str ? json_decode( $vc_json_str, true ) : array();
-$vc_livros_raw  = is_array( $vc_livros_raw ) ? $vc_livros_raw : array();
+$vc_json_path  = get_theme_file_path( 'data/leituras_notion.json' );
+$vc_json_mtime = file_exists( $vc_json_path ) ? (int) filemtime( $vc_json_path ) : 0;
+$vc_cache_key  = 'vc_leituras_catalogo_' . $vc_json_mtime;
+$vc_catalogo   = get_transient( $vc_cache_key );
 
 // Mapa de fallback automático para resenhas publicadas no blog
 $vc_resenhas_fallback = array(
@@ -97,73 +96,96 @@ $vc_render_sinopse = static function ( string $sinopse, int $limite ): string {
 		. '</div>';
 };
 
-// Separa os livros por status
-$vc_lendo        = array();
-$vc_concluidos   = array();
-$vc_abandonados  = array();
-$vc_nao_iniciado = array();
+// Separa os livros por status (com cache em transient invalidado por filemtime)
+if ( is_array( $vc_catalogo ) && isset( $vc_catalogo['lendo'], $vc_catalogo['concluidos'], $vc_catalogo['abandonados'], $vc_catalogo['nao_iniciado'] ) ) {
+	$vc_lendo        = $vc_catalogo['lendo'];
+	$vc_concluidos   = $vc_catalogo['concluidos'];
+	$vc_abandonados  = $vc_catalogo['abandonados'];
+	$vc_nao_iniciado = $vc_catalogo['nao_iniciado'];
+} else {
+	$vc_json_str   = file_exists( $vc_json_path ) ? (string) file_get_contents( $vc_json_path ) : '';
+	$vc_json_str   = (string) preg_replace( '/^\xEF\xBB\xBF/', '', $vc_json_str );
+	$vc_livros_raw = '' !== $vc_json_str ? json_decode( $vc_json_str, true ) : array();
+	$vc_livros_raw = is_array( $vc_livros_raw ) ? $vc_livros_raw : array();
 
-foreach ( $vc_livros_raw as $livro ) {
-	if ( ! is_array( $livro ) || empty( $livro['titulo'] ) ) {
-		continue;
-	}
+	$vc_lendo        = array();
+	$vc_concluidos   = array();
+	$vc_abandonados  = array();
+	$vc_nao_iniciado = array();
 
-	$titulo_chave = $vc_normalizar_chave( (string) $livro['titulo'] );
-	if ( empty( $livro['link_resenha'] ) ) {
-		foreach ( $vc_resenhas_fallback as $trecho => $url_resenha ) {
-			if ( false !== strpos( $titulo_chave, $trecho ) ) {
-				$livro['link_resenha'] = $url_resenha;
-				break;
+	foreach ( $vc_livros_raw as $livro ) {
+		if ( ! is_array( $livro ) || empty( $livro['titulo'] ) ) {
+			continue;
+		}
+
+		$titulo_chave = $vc_normalizar_chave( (string) $livro['titulo'] );
+		if ( empty( $livro['link_resenha'] ) ) {
+			foreach ( $vc_resenhas_fallback as $trecho => $url_resenha ) {
+				if ( false !== strpos( $titulo_chave, $trecho ) ) {
+					$livro['link_resenha'] = $url_resenha;
+					break;
+				}
 			}
 		}
+
+		$status = mb_strtolower( trim( (string) ( $livro['status'] ?? 'não iniciado' ) ), 'UTF-8' );
+
+		if ( 'lendo' === $status ) {
+			$vc_lendo[] = $livro;
+		} elseif ( 'concluído' === $status || 'concluido' === $status || 'lido' === $status ) {
+			$vc_concluidos[] = $livro;
+		} elseif ( 'abandonado' === $status ) {
+			$vc_abandonados[] = $livro;
+		} else {
+			$vc_nao_iniciado[] = $livro;
+		}
 	}
 
-	$status = mb_strtolower( trim( (string) ( $livro['status'] ?? 'não iniciado' ) ), 'UTF-8' );
+	// Ordena concluídos pela data de conclusão decrescente (ou início decrescente)
+	usort(
+		$vc_concluidos,
+		static function ( array $a, array $b ): int {
+			$data_a = (string) ( $a['conclusao'] ?: $a['inicio'] ?: '0000-00-00' );
+			$data_b = (string) ( $b['conclusao'] ?: $b['inicio'] ?: '0000-00-00' );
+			if ( $data_a !== $data_b ) {
+				return strcmp( $data_b, $data_a );
+			}
+			return strcmp( (string) $a['titulo'], (string) $b['titulo'] );
+		}
+	);
 
-	if ( 'lendo' === $status ) {
-		$vc_lendo[] = $livro;
-	} elseif ( 'concluído' === $status || 'concluido' === $status || 'lido' === $status ) {
-		$vc_concluidos[] = $livro;
-	} elseif ( 'abandonado' === $status ) {
-		$vc_abandonados[] = $livro;
-	} else {
-		$vc_nao_iniciado[] = $livro;
-	}
+	// Ordena abandonados pela data de início decrescente e maior percentual
+	usort(
+		$vc_abandonados,
+		static function ( array $a, array $b ): int {
+			$data_a = (string) ( $a['inicio'] ?: '0000-00-00' );
+			$data_b = (string) ( $b['inicio'] ?: '0000-00-00' );
+			if ( $data_a !== $data_b ) {
+				return strcmp( $data_b, $data_a );
+			}
+			return ( (int) ( $b['percentual'] ?? 0 ) ) <=> ( (int) ( $a['percentual'] ?? 0 ) );
+		}
+	);
+
+	// Ordena estante (não iniciados) alfabeticamente por título
+	usort(
+		$vc_nao_iniciado,
+		static function ( array $a, array $b ): int {
+			return strcasecmp( remove_accents( (string) $a['titulo'] ), remove_accents( (string) $b['titulo'] ) );
+		}
+	);
+
+	set_transient(
+		$vc_cache_key,
+		array(
+			'lendo'        => $vc_lendo,
+			'concluidos'   => $vc_concluidos,
+			'abandonados'  => $vc_abandonados,
+			'nao_iniciado' => $vc_nao_iniciado,
+		),
+		12 * HOUR_IN_SECONDS
+	);
 }
-
-// Ordena concluídos pela data de conclusão decrescente (ou início decrescente)
-usort(
-	$vc_concluidos,
-	static function ( array $a, array $b ): int {
-		$data_a = (string) ( $a['conclusao'] ?: $a['inicio'] ?: '0000-00-00' );
-		$data_b = (string) ( $b['conclusao'] ?: $b['inicio'] ?: '0000-00-00' );
-		if ( $data_a !== $data_b ) {
-			return strcmp( $data_b, $data_a );
-		}
-		return strcmp( (string) $a['titulo'], (string) $b['titulo'] );
-	}
-);
-
-// Ordena abandonados pela data de início decrescente e maior percentual
-usort(
-	$vc_abandonados,
-	static function ( array $a, array $b ): int {
-		$data_a = (string) ( $a['inicio'] ?: '0000-00-00' );
-		$data_b = (string) ( $b['inicio'] ?: '0000-00-00' );
-		if ( $data_a !== $data_b ) {
-			return strcmp( $data_b, $data_a );
-		}
-		return ( (int) ( $b['percentual'] ?? 0 ) ) <=> ( (int) ( $a['percentual'] ?? 0 ) );
-	}
-);
-
-// Ordena estante (não iniciados) alfabeticamente por título
-usort(
-	$vc_nao_iniciado,
-	static function ( array $a, array $b ): int {
-		return strcasecmp( remove_accents( (string) $a['titulo'] ), remove_accents( (string) $b['titulo'] ) );
-	}
-);
 
 $vc_total_livros      = count( $vc_lendo ) + count( $vc_concluidos ) + count( $vc_abandonados ) + count( $vc_nao_iniciado );
 $vc_total_lendo       = count( $vc_lendo );

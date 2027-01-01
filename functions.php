@@ -83,13 +83,27 @@ add_action(
 		 * os templates repetem a mesma estrutura e os mesmos nomes de classe dos
 		 * componentes Astro, então o CSS que já existia desenha a página.
 		 */
-		wp_enqueue_style( 'vc-fontes', get_theme_file_uri( 'assets/fonts.css' ), array(), vc_asset_ver( 'assets/fonts.css' ) );
-		wp_enqueue_style( 'vc-theme', get_theme_file_uri( 'assets/theme.css' ), array( 'vc-fontes' ), vc_asset_ver( 'assets/theme.css' ) );
+		$vc_theme_rel    = file_exists( get_theme_file_path( 'assets/theme.min.css' ) ) ? 'assets/theme.min.css' : 'assets/theme.css';
+		$vc_site_rel     = file_exists( get_theme_file_path( 'assets/site.min.js' ) ) ? 'assets/site.min.js' : 'assets/site.js';
+		$vc_blogmas_rel  = file_exists( get_theme_file_path( 'assets/blogmas.min.css' ) ) ? 'assets/blogmas.min.css' : 'assets/blogmas.css';
+		$vc_leituras_rel = file_exists( get_theme_file_path( 'assets/leituras.min.css' ) ) ? 'assets/leituras.min.css' : 'assets/leituras.css';
+		$vc_viagens_rel  = file_exists( get_theme_file_path( 'assets/viagens.min.css' ) ) ? 'assets/viagens.min.css' : 'assets/viagens.css';
 
-		wp_enqueue_script( 'vc-site', get_theme_file_uri( 'assets/site.js' ), array(), vc_asset_ver( 'assets/site.js' ), true );
+		wp_enqueue_style( 'vc-fontes', get_theme_file_uri( 'assets/fonts.css' ), array(), vc_asset_ver( 'assets/fonts.css' ) );
+		wp_enqueue_style( 'vc-theme', get_theme_file_uri( $vc_theme_rel ), array( 'vc-fontes' ), vc_asset_ver( $vc_theme_rel ) );
+
+		wp_enqueue_script( 'vc-site', get_theme_file_uri( $vc_site_rel ), array(), vc_asset_ver( $vc_site_rel ), true );
 
 		if ( is_page( 'blogmas' ) ) {
-			wp_enqueue_style( 'vc-blogmas', get_theme_file_uri( 'assets/blogmas.css' ), array( 'vc-theme' ), vc_asset_ver( 'assets/blogmas.css' ) );
+			wp_enqueue_style( 'vc-blogmas', get_theme_file_uri( $vc_blogmas_rel ), array( 'vc-theme' ), vc_asset_ver( $vc_blogmas_rel ) );
+		}
+
+		if ( is_page( 'leituras' ) || is_page_template( 'page-leituras.php' ) ) {
+			wp_enqueue_style( 'vc-leituras', get_theme_file_uri( $vc_leituras_rel ), array( 'vc-theme' ), vc_asset_ver( $vc_leituras_rel ) );
+		}
+
+		if ( is_page( 'viagens' ) || is_page_template( 'page-viagens.php' ) ) {
+			wp_enqueue_style( 'vc-viagens', get_theme_file_uri( $vc_viagens_rel ), array( 'vc-theme' ), vc_asset_ver( $vc_viagens_rel ) );
 		}
 
 		if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
