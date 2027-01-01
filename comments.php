@@ -18,59 +18,120 @@ if ( post_password_required() ) {
 
 <section id="comentarios" class="post-comments" aria-label="comentários e respostas">
 	<?php if ( have_comments() ) : ?>
-		<ol class="post-comments__list">
-			<?php
-			wp_list_comments(
-				array(
-					'style'       => 'ol',
-					'short_ping'  => true,
-					'avatar_size' => 36,
-					'format'      => 'html5',
-					'callback'    => function ( $comment, $args, $depth ) {
-						$tag = ( 'div' === $args['style'] ) ? 'div' : 'li';
-						?>
-						<<?php echo $tag; ?> id="comment-<?php comment_ID(); ?>" <?php comment_class( 'post-comment', $comment ); ?>>
-							<article class="post-comment__body">
-								<header class="post-comment__meta">
-									<?php echo get_avatar( $comment, 32, '', '', array( 'class' => 'post-comment__avatar' ) ); ?>
-									<strong class="post-comment__author"><?php comment_author_link(); ?></strong>
-									<span class="post-comment__dot" aria-hidden="true">·</span>
-									<time class="post-comment__date" datetime="<?php comment_time( 'c' ); ?>">
-										<?php comment_date( 'd \d\e F \d\e Y' ); ?>
-									</time>
-								</header>
+		<?php
+		global $wp_query;
+		$vc_todos_comentarios = is_array( $wp_query->comments ?? null ) ? $wp_query->comments : array();
+		$vc_comentarios_humanos = array_filter(
+			$vc_todos_comentarios,
+			static function ( $c ): bool {
+				return '' === $c->comment_type || 'comment' === $c->comment_type;
+			}
+		);
+		$vc_webmentions = array_filter(
+			$vc_todos_comentarios,
+			static function ( $c ): bool {
+				return '' !== $c->comment_type && 'comment' !== $c->comment_type;
+			}
+		);
+		$vc_qtd_humanos     = count( $vc_comentarios_humanos );
+		$vc_qtd_webmentions = count( $vc_webmentions );
+		?>
 
-								<?php if ( '0' === $comment->comment_approved ) : ?>
-									<p class="post-comment__moderation">
-										<em>seu comentário foi recebido e aguarda aprovação prévia.</em>
-									</p>
-								<?php endif; ?>
+		<?php if ( $vc_qtd_humanos > 0 ) : ?>
+			<header class="post-comments__header">
+				<h2 class="post-comments__title">
+					<span>comentários</span>
+					<span class="post-comments__count">(<?php echo (int) $vc_qtd_humanos; ?>)</span>
+				</h2>
+			</header>
 
-								<div class="post-comment__content">
-									<?php comment_text(); ?>
-								</div>
+			<ol class="post-comments__list">
+				<?php
+				wp_list_comments(
+					array(
+						'style'       => 'ol',
+						'type'        => 'comment',
+						'short_ping'  => false,
+						'avatar_size' => 36,
+						'format'      => 'html5',
+						'callback'    => function ( $comment, $args, $depth ) {
+							$tag = ( 'div' === $args['style'] ) ? 'div' : 'li';
+							?>
+							<<?php echo $tag; ?> id="comment-<?php comment_ID(); ?>" <?php comment_class( 'post-comment', $comment ); ?>>
+								<article class="post-comment__body">
+									<header class="post-comment__meta">
+										<?php echo get_avatar( $comment, 32, '', '', array( 'class' => 'post-comment__avatar' ) ); ?>
+										<strong class="post-comment__author"><?php comment_author_link(); ?></strong>
+										<span class="post-comment__dot" aria-hidden="true">·</span>
+										<time class="post-comment__date" datetime="<?php comment_time( 'c' ); ?>">
+											<?php comment_date( 'd \d\e F \d\e Y' ); ?>
+										</time>
+									</header>
 
-								<div class="post-comment__reply">
-									<?php
-									comment_reply_link(
-										array_merge(
-											$args,
-											array(
-												'depth'      => $depth,
-												'max_depth'  => $args['max_depth'],
-												'reply_text' => 'responder',
+									<?php if ( '0' === $comment->comment_approved ) : ?>
+										<p class="post-comment__moderation">
+											<em>seu comentário foi recebido e aguarda aprovação prévia.</em>
+										</p>
+									<?php endif; ?>
+
+									<div class="post-comment__content">
+										<?php comment_text(); ?>
+									</div>
+
+									<div class="post-comment__reply">
+										<?php
+										comment_reply_link(
+											array_merge(
+												$args,
+												array(
+													'depth'      => $depth,
+													'max_depth'  => $args['max_depth'],
+													'reply_text' => 'responder',
+												)
 											)
-										)
-									);
-									?>
-								</div>
-							</article>
+										);
+										?>
+									</div>
+								</article>
+							<?php
+						},
+					)
+				);
+				?>
+			</ol>
+		<?php endif; ?>
+
+		<?php if ( $vc_qtd_webmentions > 0 ) : ?>
+			<div class="post-webmentions">
+				<h2 class="post-webmentions__title">
+					<span>menções e webmentions</span>
+					<span class="post-comments__count">(<?php echo (int) $vc_qtd_webmentions; ?>)</span>
+				</h2>
+				<ul class="post-webmentions__list">
+					<?php foreach ( $vc_webmentions as $vc_wm ) : ?>
 						<?php
-					},
-				)
-			);
-			?>
-		</ol>
+						$vc_wm_url    = (string) $vc_wm->comment_author_url;
+						$vc_wm_author = trim( (string) $vc_wm->comment_author );
+						$vc_wm_host   = '' !== $vc_wm_url ? (string) wp_parse_url( $vc_wm_url, PHP_URL_HOST ) : '';
+						$vc_wm_label  = '' !== $vc_wm_author ? $vc_wm_author : ( '' !== $vc_wm_host ? $vc_wm_host : 'menção externa' );
+						?>
+						<li id="comment-<?php echo (int) $vc_wm->comment_ID; ?>" class="post-webmentions__item">
+							<?php if ( '' !== $vc_wm_url ) : ?>
+								<a class="post-webmentions__link" href="<?php echo esc_url( $vc_wm_url ); ?>" target="_blank" rel="noopener noreferrer ugc"><?php echo esc_html( $vc_wm_label ); ?></a>
+							<?php else : ?>
+								<span class="post-webmentions__link"><?php echo esc_html( $vc_wm_label ); ?></span>
+							<?php endif; ?>
+							<?php if ( '' !== $vc_wm_host ) : ?>
+								<span class="post-webmentions__host"><?php echo esc_html( $vc_wm_host ); ?></span>
+							<?php endif; ?>
+							<time class="post-webmentions__date" datetime="<?php echo esc_attr( get_comment_date( 'c', $vc_wm ) ); ?>">
+								<?php echo esc_html( get_comment_date( 'd/m/Y', $vc_wm ) ); ?>
+							</time>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		<?php endif; ?>
 
 		<?php if ( get_comment_pages_count() > 1 && get_option( 'page_comments' ) ) : ?>
 			<nav class="post-comments__nav" aria-label="navegação de comentários">
