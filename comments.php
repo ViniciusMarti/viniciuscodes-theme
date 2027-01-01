@@ -88,7 +88,9 @@ if ( post_password_required() ) {
 			$google_autofill = '';
 			if ( ! is_user_logged_in() ) {
 				$google_autofill = '<div class="post-comments__google">'
-					. '<div id="vc-google-signin"></div>'
+					. '<div id="vc-google-signin">'
+					. '<button type="button" id="vc-google-trigger" class="post-comments__google-btn">preencher nome e e-mail com Google</button>'
+					. '</div>'
 					. '<span id="vc-google-status" class="post-comments__google-status" aria-live="polite"></span>'
 					. '</div>';
 			}
@@ -131,10 +133,10 @@ if ( post_password_required() ) {
 			?>
 		</div>
 		<?php if ( ! is_user_logged_in() ) : ?>
-			<script src="https://accounts.google.com/gsi/client" async defer></script>
 			<script>
 			(function () {
 				var CLIENT_ID = '179344902133-nen7urdiu9jd4g61suvlm5ht2aqvd5hl.apps.googleusercontent.com';
+				var gsiLoading = false;
 
 				function decodeJwtPayload(token) {
 					var parts = token.split('.');
@@ -175,15 +177,23 @@ if ( post_password_required() ) {
 					} catch (e) {}
 				}
 
+				function isDarkTheme() {
+					var docTheme = document.documentElement.dataset.theme;
+					if (docTheme === 'dark') return true;
+					if (docTheme === 'light') return false;
+					return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+				}
+
 				function initGoogleButton() {
 					var container = document.getElementById('vc-google-signin');
 					if (!container || !window.google || !google.accounts || !google.accounts.id) return false;
+					container.innerHTML = '';
 					google.accounts.id.initialize({
 						client_id: CLIENT_ID,
 						callback: onGoogleCredential
 					});
 					google.accounts.id.renderButton(container, {
-						theme: 'outline',
+						theme: isDarkTheme() ? 'filled_black' : 'outline',
 						size: 'medium',
 						text: 'continue_with',
 						shape: 'rectangular',
@@ -192,14 +202,38 @@ if ( post_password_required() ) {
 					return true;
 				}
 
-				if (!initGoogleButton()) {
-					var attempts = 0;
-					var timer = setInterval(function () {
-						attempts++;
-						if (initGoogleButton() || attempts > 40) {
-							clearInterval(timer);
+				var triggerBtn = document.getElementById('vc-google-trigger');
+				if (triggerBtn) {
+					triggerBtn.addEventListener('click', function () {
+						if (gsiLoading) return;
+						var statusEl = document.getElementById('vc-google-status');
+						if (initGoogleButton()) {
+							if (statusEl) statusEl.textContent = '';
+							return;
 						}
-					}, 150);
+						gsiLoading = true;
+						triggerBtn.disabled = true;
+						if (statusEl) statusEl.textContent = 'carregando Google…';
+
+						var script = document.createElement('script');
+						script.src = 'https://accounts.google.com/gsi/client';
+						script.async = true;
+						script.onload = function () {
+							gsiLoading = false;
+							if (initGoogleButton()) {
+								if (statusEl) statusEl.textContent = '';
+							} else {
+								triggerBtn.disabled = false;
+								if (statusEl) statusEl.textContent = 'não foi possível iniciar o login do Google.';
+							}
+						};
+						script.onerror = function () {
+							gsiLoading = false;
+							triggerBtn.disabled = false;
+							if (statusEl) statusEl.textContent = 'não foi possível carregar o login do Google.';
+						};
+						document.head.appendChild(script);
+					});
 				}
 
 				var commentForm = document.getElementById('commentform');
