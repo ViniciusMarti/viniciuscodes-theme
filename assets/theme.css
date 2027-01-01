@@ -1606,6 +1606,10 @@ a:focus:not(:focus-visible) {
   outline-offset: 2px;
 }
 
+main#conteudo:focus {
+  outline: none;
+}
+
 /* ---------- blogroll (/blogroll/) ---------- */
 
 .blogroll-list {

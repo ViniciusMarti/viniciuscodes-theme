@@ -258,7 +258,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 </header>
 <div class="mobile-nav-backdrop" data-menu-backdrop aria-hidden="true"></div>
 
-<div class="topics-bar">
+<nav class="topics-bar" aria-label="Temas do blog">
 	<div class="topics-bar__inner" data-topics-bar>
 		<?php
 		$vc_todos_temas = get_categories( array(
@@ -286,7 +286,7 @@ $vc_eh_assinar = is_page( 'assinar' );
 			<div class="topics-dropdown-menu" data-topics-more-menu></div>
 		</details>
 	</div>
-</div>
+</nav>
 
 <?php if ( is_front_page() || is_home() ) : ?>
 <div class="h-card" hidden>
@@ -300,5 +300,5 @@ $vc_eh_assinar = is_page( 'assinar' );
 <div class="layout">
 	
 
-	<main class="content" id="conteudo">
+	<main class="content" id="conteudo" tabindex="-1">
 		<div class="content__inner">

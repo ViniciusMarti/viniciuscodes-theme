@@ -18,7 +18,6 @@
 		var temaAtual = raiz.dataset.theme;
 		if (botaoDoTema) {
 			botaoDoTema.setAttribute('aria-checked', temaAtual === 'dark' ? 'true' : 'false');
-			botaoDoTema.setAttribute('aria-label', temaAtual === 'dark' ? 'tema claro' : 'tema escuro');
 		}
 	};
 
