@@ -170,6 +170,15 @@ $vc_total_lendo       = count( $vc_lendo );
 $vc_total_concluidos  = count( $vc_concluidos );
 $vc_total_abandonados = count( $vc_abandonados );
 $vc_total_estante     = count( $vc_nao_iniciado );
+$vc_ano_atual         = (string) wp_date( 'Y' );
+$vc_concluidos_ano    = count(
+	array_filter(
+		$vc_concluidos,
+		static function ( array $l ) use ( $vc_ano_atual ): bool {
+			return 0 === strpos( (string) ( $l['conclusao'] ?? '' ), $vc_ano_atual );
+		}
+	)
+);
 ?>
 
 <article data-page="leituras" class="article-leituras" data-readings-root>
@@ -177,6 +186,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 		<h1 class="term-header__name">leituras</h1>
 		<div class="term-header__desc">
 			<p>o que estou lendo agora, os livros que já concluí, os que abandonei pelo caminho e a minha estante completa com fila de leitura. todo este catálogo é sincronizado com a base onde <a href="<?php echo esc_url( home_url( '/como-organizo-minhas-leituras-no-notion/' ) ); ?>">organizo minhas leituras no Notion</a>.</p>
+			<p class="readings-year-summary">no total: <strong><?php echo (int) $vc_total_concluidos; ?></strong> concluídos (<?php echo (int) $vc_concluidos_ano; ?> em <?php echo esc_html( $vc_ano_atual ); ?>) &middot; <strong><?php echo (int) $vc_total_lendo; ?></strong> em leitura &middot; <strong><?php echo (int) $vc_total_estante; ?></strong> na estante.</p>
 		</div>
 	</header>
 
@@ -249,7 +259,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 							</div>
 
 							<h3 class="reading-card__title">
-								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-card__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?></a>
+								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-card__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?> <span class="reading-link-ext" aria-hidden="true">(Amazon <?php echo vc_icone( 'external-link', 12 ); ?>)</span><span class="sr-only"> (link externo de afiliado na Amazon)</span></a>
 							</h3>
 							<?php if ( '' !== $autor ) : ?>
 								<p class="reading-card__author"><?php echo esc_html( $autor ); ?></p>
@@ -329,7 +339,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 							</div>
 
 							<h3 class="reading-card__title">
-								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-card__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?></a>
+								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-card__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?> <span class="reading-link-ext" aria-hidden="true">(Amazon <?php echo vc_icone( 'external-link', 12 ); ?>)</span><span class="sr-only"> (link externo de afiliado na Amazon)</span></a>
 							</h3>
 							<?php if ( '' !== $autor ) : ?>
 								<p class="reading-card__author"><?php echo esc_html( $autor ); ?></p>
@@ -395,7 +405,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 							</div>
 
 							<h3 class="reading-card__title">
-								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-card__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?></a>
+								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-card__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?> <span class="reading-link-ext" aria-hidden="true">(Amazon <?php echo vc_icone( 'external-link', 12 ); ?>)</span><span class="sr-only"> (link externo de afiliado na Amazon)</span></a>
 							</h3>
 							<?php if ( '' !== $autor ) : ?>
 								<p class="reading-card__author"><?php echo esc_html( $autor ); ?></p>
@@ -445,7 +455,7 @@ $vc_total_estante     = count( $vc_nao_iniciado );
 						</div>
 						<div class="reading-shelf-item__info">
 							<h3 class="reading-shelf-item__title">
-								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-shelf-item__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?></a>
+								<a href="<?php echo esc_url( $amazon_url ); ?>" class="reading-shelf-item__title-link" target="_blank" rel="noopener noreferrer sponsored"><?php echo esc_html( $titulo ); ?> <span class="reading-link-ext" aria-hidden="true">(Amazon <?php echo vc_icone( 'external-link', 12 ); ?>)</span><span class="sr-only"> (link externo de afiliado na Amazon)</span></a>
 							</h3>
 							<?php if ( '' !== $autor ) : ?>
 								<p class="reading-shelf-item__author"><?php echo esc_html( $autor ); ?></p>

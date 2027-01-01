@@ -51,6 +51,12 @@ $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
 				<h2 class="substack-feed__title">
 					<a class="u-url p-name" href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
 				</h2>
+				<?php if ( ! empty( $vc_opcoes['mostrar_resumo'] ) ) :
+					$vc_resumo = wp_trim_words( wp_strip_all_tags( get_the_excerpt() ), 22, '…' );
+					if ( '' !== $vc_resumo ) : ?>
+						<p class="substack-feed__excerpt"><?php echo esc_html( $vc_resumo ); ?></p>
+					<?php endif; ?>
+				<?php endif; ?>
 			</div>
 
 			<?php if ( $vc_img ) : ?>
