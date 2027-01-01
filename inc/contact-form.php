@@ -149,13 +149,13 @@ add_shortcode(
 
 				<div class="vc-contact-form__row">
 					<div class="vc-contact-form__field">
-						<label for="vc_nome">nome <span class="required">*</span></label>
-						<input type="text" id="vc_nome" name="vc_nome" required autocomplete="name" />
+						<label for="vc_nome">nome <span class="required" aria-hidden="true">*</span></label>
+						<input type="text" id="vc_nome" name="vc_nome" required aria-required="true" autocomplete="name" />
 					</div>
 
 					<div class="vc-contact-form__field">
-						<label for="vc_email">e-mail <span class="required">*</span></label>
-						<input type="email" id="vc_email" name="vc_email" required autocomplete="email" />
+						<label for="vc_email">e-mail <span class="required" aria-hidden="true">*</span></label>
+						<input type="email" id="vc_email" name="vc_email" required aria-required="true" autocomplete="email" />
 					</div>
 				</div>
 
@@ -165,8 +165,8 @@ add_shortcode(
 				</div>
 
 				<div class="vc-contact-form__field">
-					<label for="vc_mensagem">mensagem <span class="required">*</span></label>
-					<textarea id="vc_mensagem" name="vc_mensagem" rows="5" required></textarea>
+					<label for="vc_mensagem">mensagem <span class="required" aria-hidden="true">*</span></label>
+					<textarea id="vc_mensagem" name="vc_mensagem" rows="5" required aria-required="true"></textarea>
 				</div>
 
 				<div class="vc-contact-form__actions">

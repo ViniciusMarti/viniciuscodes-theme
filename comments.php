@@ -168,13 +168,13 @@ if ( post_password_required() ) {
 					'comment_notes_before' => $google_autofill,
 					'comment_notes_after'  => '',
 					'comment_field'        => '<div class="post-comments__field">'
-						. '<label for="comment">mensagem <span class="required">*</span></label>'
-						. '<textarea id="comment" name="comment" cols="45" rows="5" required></textarea>'
+						. '<label for="comment">mensagem <span class="required" aria-hidden="true">*</span></label>'
+						. '<textarea id="comment" name="comment" cols="45" rows="5" required aria-required="true"></textarea>'
 						. '</div>',
 					'fields'               => array(
 						'author'  => '<div class="post-comments__field">'
-							. '<label for="author">nome ou como prefere ser chamado <span class="required">*</span></label>'
-							. '<input id="author" name="author" type="text" value="' . esc_attr( $commenter['comment_author'] ?? '' ) . '" size="30" required autocomplete="name" />'
+							. '<label for="author">nome ou como prefere ser chamado <span class="required" aria-hidden="true">*</span></label>'
+							. '<input id="author" name="author" type="text" value="' . esc_attr( $commenter['comment_author'] ?? '' ) . '" size="30" required aria-required="true" autocomplete="name" />'
 							. '</div>',
 						'email'   => '<div class="post-comments__field">'
 							. '<label for="email">e-mail <span class="post-comments__hint">(não será publicado; informe e-mail ou site)</span></label>'

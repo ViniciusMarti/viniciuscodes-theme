@@ -162,7 +162,7 @@ $vc_cidades_linkadas = array();
 							<div class="travel-timeline__content">
 								<time class="travel-timeline__date"><?php echo esc_html( $data_label ); ?></time>
 								<span class="travel-timeline__place">
-									<img class="travel-flag" src="<?php echo esc_url( $flag_url ); ?>" alt="Bandeira do <?php echo esc_attr( $nome_pais ); ?>" width="16" height="12" loading="lazy" decoding="async">
+									<img class="travel-flag" src="<?php echo esc_url( $flag_url ); ?>" alt="" width="16" height="12" loading="lazy" decoding="async">
 									<?php
 									$vc_local = $item['local'];
 									if ( isset( $vc_posts_por_cidade[ $vc_local ] ) && ! isset( $vc_cidades_linkadas[ $vc_local ] ) ) :
@@ -203,7 +203,7 @@ $vc_cidades_linkadas = array();
 				$flag_url  = get_theme_file_uri( "assets/flags/{$cod_pais}.svg" );
 				?>
 				<span class="travel-tag">
-					<img class="travel-flag" src="<?php echo esc_url( $flag_url ); ?>" alt="Bandeira do <?php echo esc_attr( $nome_pais ); ?>" width="14" height="10.5" loading="lazy" decoding="async">
+					<img class="travel-flag" src="<?php echo esc_url( $flag_url ); ?>" alt="" width="14" height="10.5" loading="lazy" decoding="async">
 					<?php
 					$vc_local_sem_data = $cidade_item['local'];
 					if ( isset( $vc_posts_por_cidade[ $vc_local_sem_data ] ) && ! isset( $vc_cidades_linkadas[ $vc_local_sem_data ] ) ) :
