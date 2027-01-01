@@ -10,6 +10,23 @@ get_header();
 $vc_pagina = max( 1, (int) get_query_var( 'paged' ) );
 ?>
 <h1 class="sr-only">Vinicius Codes (@viniciuscodes): blog pessoal sobre tecnologia, dados e vida em Curitiba</h1>
+<?php if ( 1 === $vc_pagina ) : ?>
+<section class="home-intro" aria-label="apresentação do autor">
+	<img class="home-intro__avatar" src="<?php echo esc_url( get_theme_file_uri( 'assets/icons/favicon-192.png' ) ); ?>" alt="" width="48" height="48" />
+	<div class="home-intro__body">
+		<p class="home-intro__text">
+			oi, eu sou o <strong>Vinicius Oliveira</strong>. escrevo de Curitiba sobre tecnologia, dados, web independente e cotidiano.
+		</p>
+		<p class="home-intro__links">
+			<a href="<?php echo esc_url( home_url( '/sobre/' ) ); ?>">sobre mim</a>
+			<span aria-hidden="true">&middot;</span>
+			<a href="<?php echo esc_url( home_url( '/now/' ) ); ?>">o que faço agora</a>
+			<span aria-hidden="true">&middot;</span>
+			<a href="<?php echo esc_url( home_url( '/assinar/' ) ); ?>">assinar rss</a>
+		</p>
+	</div>
+</section>
+<?php endif; ?>
 <?php
 if ( have_posts() ) :
 	?>

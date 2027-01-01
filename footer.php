@@ -19,6 +19,7 @@
 				<h2 class="colophon__heading">explorar</h2>
 				<ul class="colophon__list colophon__list--2col">
 					<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/sobre/' ) ); ?>">sobre</a></li>
+					<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/now/' ) ); ?>">agora</a></li>
 					<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/arquivo/' ) ); ?>">arquivo</a></li>
 					<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/leituras/' ) ); ?>">leituras</a></li>
 					<li><a class="colophon__link" href="<?php echo esc_url( home_url( '/viagens/' ) ); ?>">viagens</a></li>
@@ -64,9 +65,6 @@
 				<p class="colophon__copy">
 					<a class="colophon__link" href="mailto:contato@viniciuscodes.com.br">contato@viniciuscodes.com.br</a>
 				</p>
-				<?php if ( defined( 'VC_MODO_NATAL' ) && VC_MODO_NATAL ) : ?>
-					<p class="natal-colophon-note">&#10022; Boas festas e um ótimo <?php echo esc_html( (string) ( (int) date_i18n( 'Y' ) + 1 ) ); ?>.</p>
-				<?php endif; ?>
 			</div>
 
 			<section class="colophon__badges" aria-label="Selos da web independente">
