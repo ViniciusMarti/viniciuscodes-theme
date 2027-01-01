@@ -3955,3 +3955,41 @@ a:focus:not(:focus-visible) {
 .home-intro__links a:hover {
   text-decoration: underline;
 }
+
+/* ---------- sumário colapsável em artigos longos (.article-toc) ---------- */
+
+.article-toc {
+  margin: 0 0 1.75rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.article-toc__summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-text-strong);
+  list-style-position: inside;
+}
+
+.article-toc__list {
+  margin: 0.65rem 0 0;
+  padding-left: 1.25rem;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.article-toc__list li + li {
+  margin-top: 0.2rem;
+}
+
+.article-toc__list a {
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+
+.article-toc__list a:hover {
+  text-decoration: underline;
+}

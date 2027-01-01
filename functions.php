@@ -26,14 +26,6 @@ $vc_style_path = __DIR__ . '/style.css';
 define( 'VC_VERSAO', file_exists( $vc_style_path ) ? (string) filemtime( $vc_style_path ) : '1791744180000' );
 
 /**
- * Modo sazonal de Natal.
- * Para reverter em janeiro, basta alterar para `false` e fazer deploy.
- */
-if ( ! defined( 'VC_MODO_NATAL' ) ) {
-	define( 'VC_MODO_NATAL', true );
-}
-
-/**
  * Retorna o carimbo dinâmico de modificação do arquivo (cache-busting dinâmico granular).
  * Se o arquivo específico foi editado, o navegador baixa a versão nova na hora sem afetar os outros.
  */
@@ -96,11 +88,6 @@ add_action(
 
 		wp_enqueue_script( 'vc-site', get_theme_file_uri( 'assets/site.js' ), array(), vc_asset_ver( 'assets/site.js' ), true );
 
-		if ( VC_MODO_NATAL ) {
-			wp_enqueue_style( 'vc-natal', get_theme_file_uri( 'assets/natal.css' ), array( 'vc-theme' ), vc_asset_ver( 'assets/natal.css' ) );
-			wp_enqueue_script( 'vc-natal', get_theme_file_uri( 'assets/natal.js' ), array(), vc_asset_ver( 'assets/natal.js' ), true );
-		}
-
 		if ( is_page( 'blogmas' ) ) {
 			wp_enqueue_style( 'vc-blogmas', get_theme_file_uri( 'assets/blogmas.css' ), array( 'vc-theme' ), vc_asset_ver( 'assets/blogmas.css' ) );
 		}
@@ -114,9 +101,6 @@ add_action(
 add_filter(
 	'body_class',
 	static function ( array $classes ): array {
-		if ( VC_MODO_NATAL ) {
-			$classes[] = 'vc-natal';
-		}
 		return $classes;
 	}
 );
@@ -363,6 +347,17 @@ function vc_midia( string $nome ): string {
 /**
  * A imagem que representa a página numa prévia de link.
  *
+/**
+ * URL da imagem Open Graph padrão do tema com cache-busting via filemtime,
+ * forçando redes sociais e crawlers a buscarem sempre a versão mais recente.
+ */
+function vc_og_default_url(): string {
+	$path = get_theme_file_path( 'assets/images/og-default.jpg' );
+	$ver  = file_exists( $path ) ? (string) filemtime( $path ) : '1';
+	return get_theme_file_uri( 'assets/images/og-default.jpg' ) . '?v=' . $ver;
+}
+
+/**
  * Prioriza a imagem destacada do post; se não houver, usa a primeira imagem do
  * próprio texto; por fim, cai para a imagem padrão do site.
  */
@@ -382,8 +377,7 @@ function vc_imagem_social( int $post_id = 0 ): string {
 	}
 
 	if ( '' === $url ) {
-		$midia = vc_midia( 'og-default.jpg' );
-		$url   = ! empty( $midia ) ? $midia : get_theme_file_uri( 'assets/images/og-default.jpg' );
+		$url = vc_og_default_url();
 	}
 
 	return vc_garantir_imagem_social_jpg( $url );
@@ -401,13 +395,13 @@ function vc_garantir_imagem_social_jpg( string $url ): string {
 
 	$uploads = wp_upload_dir();
 	if ( empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) || ! str_starts_with( $url, (string) $uploads['baseurl'] ) ) {
-		return get_theme_file_uri( 'assets/images/og-default.jpg' );
+		return vc_og_default_url();
 	}
 
 	$rel     = strtok( substr( $url, strlen( (string) $uploads['baseurl'] ) ), '?' );
 	$src_abs = (string) $uploads['basedir'] . $rel;
 	if ( ! file_exists( $src_abs ) || ! function_exists( 'imagecreatefromavif' ) || ! function_exists( 'imagejpeg' ) ) {
-		return get_theme_file_uri( 'assets/images/og-default.jpg' );
+		return vc_og_default_url();
 	}
 
 	$cache_dir = (string) $uploads['basedir'] . '/og-cache';
@@ -422,7 +416,7 @@ function vc_garantir_imagem_social_jpg( string $url ): string {
 	if ( ! file_exists( $dst_abs ) ) {
 		$im = @imagecreatefromavif( $src_abs );
 		if ( ! $im ) {
-			return get_theme_file_uri( 'assets/images/og-default.jpg' );
+			return vc_og_default_url();
 		}
 		@imagejpeg( $im, $dst_abs, 82 );
 		imagedestroy( $im );
@@ -430,7 +424,7 @@ function vc_garantir_imagem_social_jpg( string $url ): string {
 
 	return ( file_exists( $dst_abs ) && filesize( $dst_abs ) > 0 )
 		? $dst_url
-		: get_theme_file_uri( 'assets/images/og-default.jpg' );
+		: vc_og_default_url();
 }
 
 /** Data longa, no formato do site: "25 de setembro de 2026". */
@@ -2067,3 +2061,78 @@ add_shortcode( 'antes_depois', 'vc_shortcode_antes_depois' );
 require_once get_theme_file_path( 'inc/contact-form.php' );
 require_once get_theme_file_path( 'inc/bluesky-autopost.php' );
 require_once get_theme_file_path( 'inc/admin-comments.php' );
+
+/**
+ * Estima o tempo de leitura de um texto em minutos (base 200 palavras/min).
+ */
+function vc_tempo_de_leitura( int $post_id ): int {
+	$conteudo = wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) );
+	$palavras = count( preg_split( '/\s+/u', trim( $conteudo ), -1, PREG_SPLIT_NO_EMPTY ) );
+	return max( 1, (int) ceil( $palavras / 200 ) );
+}
+
+/**
+ * Gera sumário (<details class="article-toc">) no início de artigos com 3+ <h2>.
+ */
+function vc_gerar_sumario_conteudo( string $content ): string {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || '' === $content ) {
+		return $content;
+	}
+
+	$itens  = array();
+	$usados = array();
+
+	$novo_conteudo = preg_replace_callback(
+		'/<h2([^>]*)>(.*?)<\/h2>/is',
+		static function ( array $m ) use ( &$itens, &$usados ): string {
+			$attrs = $m[1];
+			$inner = $m[2];
+			$texto = trim( wp_strip_all_tags( html_entity_decode( $inner, ENT_QUOTES, 'UTF-8' ) ) );
+
+			if ( '' === $texto ) {
+				return $m[0];
+			}
+
+			if ( preg_match( '/\bid\s*=\s*(["\'])([^"\']+)\1/i', $attrs, $id_match ) ) {
+				$id = $id_match[2];
+			} else {
+				$base = sanitize_title( $texto );
+				if ( '' === $base ) {
+					$base = 'secao';
+				}
+				$id = $base;
+				$n  = 2;
+				while ( isset( $usados[ $id ] ) ) {
+					$id = $base . '-' . $n;
+					++$n;
+				}
+				$attrs .= ' id="' . esc_attr( $id ) . '"';
+			}
+
+			$usados[ $id ] = true;
+			$itens[]       = array(
+				'id'    => $id,
+				'texto' => $texto,
+			);
+
+			return '<h2' . $attrs . '>' . $inner . '</h2>';
+		},
+		$content
+	);
+
+	if ( null === $novo_conteudo || count( $itens ) < 3 ) {
+		return $content;
+	}
+
+	$toc  = '<details class="article-toc">';
+	$toc .= '<summary class="article-toc__summary">neste texto</summary>';
+	$toc .= '<ol class="article-toc__list">';
+	foreach ( $itens as $item ) {
+		$toc .= '<li><a href="#' . esc_attr( $item['id'] ) . '">' . esc_html( $item['texto'] ) . '</a></li>';
+	}
+	$toc .= '</ol>';
+	$toc .= '</details>';
+
+	return $toc . "\n" . $novo_conteudo;
+}
+add_filter( 'the_content', 'vc_gerar_sumario_conteudo', 15 );

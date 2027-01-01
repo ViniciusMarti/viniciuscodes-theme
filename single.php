@@ -24,6 +24,8 @@ while ( have_posts() ) :
 			<div class="article__meta">
 				<a class="u-url" href="<?php the_permalink(); ?>" hidden><?php the_permalink(); ?></a>
 				<time class="dt-published" datetime="<?php echo esc_attr( get_the_date( DATE_W3C, $vc_id ) ); ?>"><?php echo esc_html( vc_data_longa( $vc_id ) ); ?></time>
+				<span class="article__meta-sep" aria-hidden="true">·</span>
+				<span class="article__reading-time"><?php echo (int) vc_tempo_de_leitura( $vc_id ); ?> min de leitura</span>
 				<?php if ( get_the_modified_time( 'U', $vc_id ) > get_the_time( 'U', $vc_id ) ) : ?>
 					<span class="article__meta-sep" aria-hidden="true">·</span>
 					<span class="article__meta-updated">
